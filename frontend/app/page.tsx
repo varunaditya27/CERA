@@ -1,118 +1,126 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { getDatasets } from '../lib/datasets';
-import { Topbar } from '../components/topbar';
+import { ArrowRight, ArrowDown } from 'lucide-react';
+import { CountUp, Parallax, Reveal, ScrubWords, SplitHeading } from '../components/motion';
+import { LoopDiagram } from '../components/loop-diagram';
+import { VariantField } from '../components/variant-field';
+import { neverGivesUp, primary } from '../lib/findings';
 
-export const dynamic = 'force-dynamic';
-
-export default async function Home() {
-  const datasets = await getDatasets();
+export default function Home() {
   return (
     <>
-      <Topbar section="Overview" />
-      <div className="content">
-        <section className="page-intro">
-          <div>
-            <h1>
-              When the reward
-              <br />
-              gets it wrong.
-            </h1>
-            <p>
-              CERA studies how to detect and repair unreliable fitness predictions during protein
-              optimization.
+      <section className="hero">
+        <VariantField />
+        <Parallax className="hero-copy">
+          <p className="eyebrow">A research project on protein design</p>
+          <SplitHeading className="hero-title">Can a protein search catch its own bad guesses?</SplitHeading>
+          <Reveal className="hero-body">
+            <p data-reveal className="lead">
+              Testing protein variants in a lab is slow and costly, so a computer model guesses which ones are
+              worth testing. The guesses are sometimes wrong. CERA watches for signs of that and tries to fix
+              its scoring rule while the search is running.
             </p>
-            <Link className="primary-link" href="/datasets">
-              Explore the datasets <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="intro-aside">
-            <h2>Primary study, 40 matched starts</h2>
-            <div className="tally">
-              <div>
-                <strong>0</strong>
-                <span>repair higher</span>
-              </div>
-              <div>
-                <strong>35</strong>
-                <span>tied</span>
-              </div>
-              <div>
-                <strong>5</strong>
-                <span>repair lower</span>
-              </div>
-            </div>
-            <p>Best score at each policy&rsquo;s stopping point, compared with a fixed scoring rule.</p>
-            <Link className="text-link" href="/results">
-              See the results <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
-        <div className="overview-grid">
-          <section className="overview-primary">
-            <div className="overview-head">
-              <div>
-                <h2>Start with a landscape</h2>
-                <p>Five experimental datasets are prepared for retrospective evaluation.</p>
-              </div>
-              <Link className="text-link" href="/datasets">
-                View datasets <ArrowUpRight size={16} aria-hidden="true" />
+            <div data-reveal className="actions">
+              <Link className="button" href="/experiments">
+                Try it live <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+              <Link className="button-quiet" href="/results">
+                See what we found
               </Link>
             </div>
-            {datasets ? (
-              <ul className="overview-list">
-                {datasets.slice(0, 3).map((d) => (
-                  <li key={d.id}>
-                    <Link href={`/datasets/${d.id}`}>
-                      <div>
-                        <strong>{d.name}</strong>
-                        <span>
-                          {d.source}, {d.split}
-                        </span>
-                      </div>
-                      <div className="overview-count">
-                        {d.variants?.toLocaleString('en-US') ?? 'Unavailable'}
-                        <small>variants</small>
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="offline">
-                <strong>Dataset catalog unavailable</strong>
-                <p>Start the FastAPI server to load the datasets.</p>
-              </div>
-            )}
-          </section>
-          <aside className="method-note" aria-label="About the method">
-            <h2>A search that can change its mind.</h2>
-            <p>
-              The loop checks predictions against revealed labels, records failures, and verifies a targeted
-              repair.
-            </p>
-            <Link className="text-link" href="/workflow">
-              Explore the method <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </aside>
-        </div>
-        <section className="project-state">
-          <div>
-            <span className="state-indicator" aria-hidden="true" />
-            <strong>Project status</strong>
-          </div>
-          <p>
-            Datasets and audited development results are available. Bounded searches can run locally across
-            the primary protein datasets; wider studies use project scripts.
+          </Reveal>
+        </Parallax>
+        <p className="hero-key">
+          Behind this text: each dot is a protein variant. Teal dots have been tested, ten at a time; the
+          orange dot is the best one found so far.
+        </p>
+        <a className="scroll-cue" href="#answer-heading">
+          <ArrowDown size={18} aria-hidden="true" /> The short answer
+        </a>
+      </section>
+
+      <section className="band" aria-labelledby="answer-heading">
+        <div className="band-inner">
+          <p className="eyebrow">The short answer</p>
+          <ScrubWords id="answer-heading" className="statement">
+            Fixing the scoring rule mid-search did not beat simply keeping it fixed.
+          </ScrubWords>
+          <Reveal className="tally" stagger={0.12}>
+            <div data-reveal>
+              <strong>
+                <CountUp value={primary.higher} />
+              </strong>
+              <span>times repair found a better variant</span>
+            </div>
+            <div data-reveal>
+              <strong>
+                <CountUp value={primary.tied} />
+              </strong>
+              <span>times it found an equally good one</span>
+            </div>
+            <div data-reveal>
+              <strong className="is-warn">
+                <CountUp value={primary.lower} />
+              </strong>
+              <span>times it did worse</span>
+            </div>
+          </Reveal>
+          <p className="small">
+            Out of {primary.starts} matched searches on four test proteins. Each pair started from the same
+            measured variants, so the only difference was the strategy.
           </p>
-        </section>
-        <footer>
-          <span>CERA, counterexample-guided reward auditing</span>
-          <Link href="/workflow">
-            How it works <ArrowUpRight size={14} aria-hidden="true" />
+        </div>
+      </section>
+
+      <section className="section split" aria-labelledby="round-heading">
+        <Reveal>
+          <p data-reveal className="eyebrow">
+            One search round
+          </p>
+          <h2 data-reveal id="round-heading">
+            Guess, test, check, fix.
+          </h2>
+          <p data-reveal>
+            Models guess a score for every untested variant. The ten most promising are tested. If the results
+            look wrong, a warning fires and repair tries to adjust the scoring rule. Ten rounds, at most 100
+            tests.
+          </p>
+          <Link data-reveal className="text-link" href="/workflow">
+            Walk through it step by step <ArrowRight size={16} aria-hidden="true" />
           </Link>
-        </footer>
-      </div>
+        </Reveal>
+        <LoopDiagram />
+      </section>
+
+      <section className="section narrow-section" aria-labelledby="why-heading">
+        <Reveal>
+          <p data-reveal className="eyebrow">
+            Why repair lost
+          </p>
+          <h2 data-reveal id="why-heading" className="statement-dark">
+            It gave up too early.
+          </h2>
+          <p data-reveal className="lead">
+            After two failed fixes in a row, repair stopped searching, often with half its tests unused. When
+            we let it keep going, it matched the fixed rule in {neverGivesUp.tied} of {neverGivesUp.starts}{' '}
+            searches. So stopping explains the losses, but repair has not yet shown a clear gain.
+          </p>
+          <Link data-reveal className="text-link" href="/results">
+            Read all four findings <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </Reveal>
+      </section>
+
+      <section className="cta-band" aria-labelledby="cta-heading">
+        <Reveal className="cta-inner">
+          <h2 data-reveal id="cta-heading">
+            See it happen in about ten seconds.
+          </h2>
+          <p data-reveal>Pick a protein and watch all three strategies search from the same start.</p>
+          <Link data-reveal className="button button-light" href="/experiments">
+            Try it live <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </Reveal>
+      </section>
     </>
   );
 }

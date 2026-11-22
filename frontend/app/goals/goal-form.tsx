@@ -28,12 +28,12 @@ export function GoalForm() {
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <button type="submit" className="primary-link" disabled={pending}>
+        <button type="submit" className="button" disabled={pending}>
           {pending ? 'Compiling goal…' : 'Compile goal with Gemini'}
         </button>
       </form>
-      <div className="prediction-output" aria-live="polite" aria-atomic="true">
-        {current && state.error && <p className="prediction-error">{state.error}</p>}
+      <div aria-live="polite" aria-atomic="true">
+        {current && state.error && <p className="error">{state.error}</p>}
         {current && state.goal && (
           <p>Goal saved. Review its weights below before selecting it for an experiment.</p>
         )}

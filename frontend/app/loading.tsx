@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="content" role="status" aria-live="polite">
+    <div className="page" role="status" aria-live="polite">
       <div className="skeleton" aria-hidden="true">
         <span />
         <span />

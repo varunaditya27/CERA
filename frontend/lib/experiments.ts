@@ -8,6 +8,7 @@ export type Experiment = {
   device?: 'cpu' | 'cuda' | null;
   seed: number;
   repair: boolean;
+  stop_early?: boolean;
   gemini?: boolean;
   provider_attempts?: number;
   provider_fallbacks?: number;
@@ -44,7 +45,7 @@ type Attempt = {
   checks: Record<string, boolean | null>;
 };
 type Repair = { warning: string; status: string; advice_source: string | null; attempts: Attempt[] };
-type Batch = {
+export type Batch = {
   round: number;
   measurements: { id: string; score: number; prediction: number; lower: number; upper: number }[];
   warnings: { type: string; status: string }[];
@@ -53,6 +54,8 @@ type Batch = {
 export type RunReview = {
   summary: Experiment;
   batches: Batch[];
+  curve: { new_measurements: number; best_observed: number }[];
+  pool_best: number;
   goal: string | null;
   specification: {
     terms: Record<'uncertainty_penalty' | 'distance_penalty' | 'diversity_bonus', { weight: number }>;

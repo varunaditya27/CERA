@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core';
 import axe from 'axe-core';
 
 const base = process.env.CERA_WEB_URL ?? 'http://127.0.0.1:3000';
-const routes = ['/', '/datasets', '/datasets/amylase', '/workflow', '/results', '/predict', '/experiments', '/goals'];
+const routes = ['/', '/workflow', '/experiments', '/results', '/datasets', '/predict', '/goals', '/no-such-page'];
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 375, height: 800 } };
 const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
@@ -12,7 +12,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH,
 let failures = 0;
 
 for (const [label, viewport] of Object.entries(sizes)) {
-  const page = await (await browser.newContext({ viewport })).newPage();
+  const page = await (await browser.newContext({ viewport, reducedMotion: 'reduce' })).newPage();
   for (const route of routes) {
     await page.goto(base + route, { waitUntil: 'networkidle' });
     await page.evaluate(axe.source);

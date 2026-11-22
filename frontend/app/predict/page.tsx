@@ -1,36 +1,43 @@
-import { Topbar } from '../../components/topbar';
 import { PredictionForm } from './prediction-form';
 
-export const metadata = { title: 'Predict' };
-export default function Predict() {
+export const metadata = { title: 'Predict a score' };
+export const dynamic = 'force-dynamic';
+
+async function getReference(): Promise<string | null> {
+  try {
+    const response = await fetch(
+      `${process.env.CERA_API_URL || 'http://127.0.0.1:8000'}/api/predictions/amylase/reference`,
+      {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(3000),
+      },
+    );
+    return response.ok ? ((await response.json()) as { sequence: string }).sequence : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function Predict() {
+  const reference = await getReference();
   return (
-    <>
-      <Topbar section="Predict" />
-      <div className="content route-content">
-        <header className="route-header">
-          <h1>
-            Explore a<br />
-            prediction.
-          </h1>
-          <p>Use the saved Amylase development model to estimate a score for an Amylase sequence.</p>
-        </header>
-        <div className="workflow-layout">
-          <section className="results-section">
-            <PredictionForm />
-          </section>
-          <aside className="method-note">
-            <h2>What this means</h2>
-            <p>
-              A sequence is the chain of amino-acid letters that describes a protein. The model estimates its
-              measured activity from a numerical representation of that chain.
-            </p>
-            <p>
-              This tool accepts Amylase sequences with up to four changes from the reference. New sequences
-              use the locally installed, verified representation model. Measured scores are not shown.
-            </p>
-          </aside>
-        </div>
-      </div>
-    </>
+    <div className="page narrow">
+      <header className="page-head">
+        <p className="eyebrow">Tool</p>
+        <h1>Predict a score for an alpha amylase variant.</h1>
+        <p className="lead">
+          A protein is written as a string of letters, one per building block. Change up to four letters and
+          the model will guess how active the enzyme would be, with a range it expects the real result to fall
+          in.
+        </p>
+      </header>
+      {reference ? (
+        <PredictionForm reference={reference} />
+      ) : (
+        <p className="error" role="alert">
+          The research server is not answering. Start the backend on port 8000 and reload.
+        </p>
+      )}
+    </div>
   );
 }
