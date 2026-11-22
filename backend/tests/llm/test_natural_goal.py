@@ -38,6 +38,11 @@ class NaturalGoalTest(unittest.TestCase):
             with self.subTest(goal=goal), self.assertRaises(ValueError):
                 compile_natural_goal(goal, lambda text: ('{}', {}))
 
+    def test_every_returned_reply_is_kept(self):
+        replies = iter([('{}', {}), (json.dumps(self.answer), {})])
+        result = compile_natural_goal('Maximize fitness', lambda goal: next(replies))
+        self.assertEqual([attempt['response'] for attempt in result['attempts']], ['{}', json.dumps(self.answer)])
+
     def test_request_contains_goal_as_data_and_no_key(self):
         with patch('app.llm.gemini_client._request_json', return_value=('{}', {})) as request:
             request_goal('secret', 'model', 'Maximize fitness and favor diversity')

@@ -25,7 +25,7 @@ def _unique_object(pairs):
 def compile_goal(request):
     attempts = []
     for _ in range(2):
-        usage = None
+        usage = text = None
         try:
             text, usage = request()
             weights = json.loads(text, object_pairs_hook=_unique_object)
@@ -46,8 +46,10 @@ def compile_goal(request):
             attempt = {'status': 'invalid_weights'}
             if usage is not None:
                 attempt['usage'] = usage
+            if text is not None:
+                attempt['response'] = text
             attempts.append(attempt)
         else:
-            attempts.append({'status': 'accepted', 'usage': usage})
+            attempts.append({'status': 'accepted', 'usage': usage, 'response': text})
             return {'source': 'gemini', 'attempts': attempts, 'specification': spec}
     return {'source': 'fallback', 'attempts': attempts, 'specification': copy.deepcopy(DEFAULT_SPEC)}

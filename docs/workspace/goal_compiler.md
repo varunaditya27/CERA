@@ -54,6 +54,8 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=backend:. python3 -m scripts
 
 The first command uses `GEMINI_API_KEY` and `GEMINI_MODEL` from the environment or ignored `backend/.env`, sends a provider request, and may incur charges. The second uses the saved specification; it makes no Gemini repair calls unless `--gemini-repair` is explicitly selected. Omitting `--goal` preserves the previous fixed-goal behavior and its documented fallback. A user goal that changes hard limits or asks for a different objective is outside the current supported domain.
 
+From 22 November 2026, each saved attempt, in both modes, also keeps the reply text the client returned, whether it was accepted or rejected as invalid. Replies the client rejects before returning text, and goals classified as unsupported (which are refused without a saved record), have no stored reply. Treat saved reply text as untrusted data.
+
 ### Verification
 
 A live request for fitness maximization with diversity produced the saved [validated specification](../../output/goals/natural_goal_check.json), with 141 provider-reported tokens. The saved file was used in a real Amylase run with rule-based repair; it stopped after two failed repair actions and 20 new measurements. A separate check recomputed the run summary against the source scores, checked the input fingerprint and confirmed 20/20 recorded intervals covered their associated scores. This is a functional check of one run, not an independent model benchmark, repair benefit or coverage guarantee. A separate live request for fitness minimization was rejected as unsupported; its token usage and actual billing were not captured.

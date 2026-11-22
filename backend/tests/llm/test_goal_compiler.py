@@ -21,6 +21,13 @@ class GoalCompilerTests(unittest.TestCase):
         self.assertEqual(result['source'], 'fallback')
         self.assertEqual(len(result['attempts']), 2)
         self.assertEqual(result['specification'], DEFAULT_SPEC)
+        self.assertEqual([attempt['response'] for attempt in result['attempts']],
+                         ['{"uncertainty_penalty":1,"uncertainty_penalty":2}',
+                          '{"uncertainty_penalty":3,"distance_penalty":0,"diversity_bonus":0}'])
+
+    def test_accepted_reply_is_kept(self):
+        text = '{"uncertainty_penalty":1,"distance_penalty":0.2,"diversity_bonus":0.3}'
+        self.assertEqual(compile_goal(lambda: (text, {}))['attempts'], [{'status': 'accepted', 'usage': {}, 'response': text}])
 
     def test_extra_field_and_nonfinite_rejected(self):
         for text in ('{"uncertainty_penalty":0,"distance_penalty":0,"diversity_bonus":0,"code":"bad"}',
@@ -71,4 +78,4 @@ class GoalCompilerTests(unittest.TestCase):
 
     def test_invalid_weights_preserve_returned_usage(self):
         result = compile_goal(lambda: ('{}', {'totalTokenCount': 8}))
-        self.assertEqual(result['attempts'], [{'status': 'invalid_weights', 'usage': {'totalTokenCount': 8}}] * 2)
+        self.assertEqual(result['attempts'], [{'status': 'invalid_weights', 'usage': {'totalTokenCount': 8}, 'response': '{}'}] * 2)

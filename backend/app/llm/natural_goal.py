@@ -12,7 +12,7 @@ def compile_natural_goal(goal, request):
         raise ValueError('Goal must contain 1–1000 characters')
     attempts = []
     for _ in range(2):
-        usage = None
+        usage = text = None
         try:
             text, usage = request(goal)
             proposal = json.loads(text, object_pairs_hook=_unique_object)
@@ -32,9 +32,10 @@ def compile_natural_goal(goal, request):
                 raise
             attempts.append({'status': 'invalid_response', **({'usage': error.usage} if error.usage is not None else {})})
         except (TypeError, ValueError, json.JSONDecodeError):
-            attempts.append({'status': 'invalid_goal_response', **({'usage': usage} if isinstance(usage, dict) else {})})
+            attempts.append({'status': 'invalid_goal_response', **({'usage': usage} if isinstance(usage, dict) else {}),
+                             **({'response': text} if text is not None else {})})
         else:
-            attempts.append({'status': 'accepted', 'usage': usage})
+            attempts.append({'status': 'accepted', 'usage': usage, 'response': text})
             return {'source': 'gemini', 'attempts': attempts, 'specification': spec, 'input_goal': goal}
     raise ValueError('Could not compile the goal from valid responses')
 
