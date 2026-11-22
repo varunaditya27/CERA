@@ -67,5 +67,8 @@ def review_run(run_id):
     for batch in batches:
         batch['warnings'] = warnings.get(batch['round'], [])
         batch['repairs'] = repairs.get(batch['round'], [])
-    return {'summary': summary, 'batches': batches, 'specification': setup['reward_spec'],
+    curve = [{'new_measurements': row['new_measurements'], 'best_observed': row['best_observed']}
+             for row in evaluation['curve']]
+    return {'summary': summary, 'batches': batches, 'curve': curve, 'pool_best': evaluation['pool_optimum'],
+            'specification': setup['reward_spec'],
             'goal': setup['reward_origin'].get('input_goal')}

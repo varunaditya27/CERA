@@ -60,7 +60,10 @@ class LocalDecisionAuditTest(unittest.TestCase):
             self.assertFalse(summary['stop_early'])
             self.assertEqual((summary['new_measurements'], summary['stop_reason']), (100, 'budget_exhausted'))
             run_id = summary['id']
-            self.assertEqual(client.get('/api/experiments/run/' + run_id + '/review').status_code, 200)
+            review = client.get('/api/experiments/run/' + run_id + '/review').json()
+            self.assertEqual([row['new_measurements'] for row in review['curve']], list(range(0, 101, 10)))
+            self.assertEqual(review['curve'][-1]['best_observed'], summary['best_observed'])
+            self.assertGreaterEqual(review['pool_best'], summary['best_observed'])
             audit = client.get('/api/experiments/run/' + run_id + '/audit')
             self.assertEqual(audit.status_code, 200, audit.text)
             self.assertGreater(audit.json()['repair_replays_checked'], 0)
