@@ -30,6 +30,7 @@ FILES = (
     'docs/studies/hybrid/heldout_shift_prediction.md',
     'docs/studies/hybrid/hybrid_predictor.md',
     'docs/studies/hybrid/mixed_heldout.md',
+    'docs/studies/predictor/augmented_predictor.md',
     'docs/studies/hybrid/mixed_search_comparison.md',
     'docs/studies/hybrid/model_export.md',
     'docs/studies/multiprotein/additional_metrics.md',
