@@ -1,126 +1,127 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowDown } from 'lucide-react';
-import { CountUp, Parallax, Reveal, ScrubWords, SplitHeading } from '../components/motion';
-import { LoopDiagram } from '../components/loop-diagram';
-import { VariantField } from '../components/variant-field';
-import { neverGivesUp, primary } from '../lib/findings';
+import { ArrowRight } from 'lucide-react';
+import { CountUp, Reveal, SplitHeading } from '../components/motion';
+import { BarPairs } from '../components/bar-pairs';
+import { ScrollCam } from '../components/scroll-cam';
+import { newPredictor } from '../lib/findings';
+import { getGoals } from '../lib/goals';
+import { TryIt } from './experiments/try-it';
 
-export default function Home() {
+const process = ['Pick a protein', 'Run three searches', 'Read the result'];
+
+export default async function Home() {
+  const goals = await getGoals();
+  const { search } = newPredictor;
   return (
     <>
-      <section className="hero">
-        <VariantField />
-        <Parallax className="hero-copy">
-          <p className="eyebrow">A research project on protein design</p>
-          <SplitHeading className="hero-title">Can a protein search catch its own bad guesses?</SplitHeading>
-          <Reveal className="hero-body">
-            <p data-reveal className="lead">
-              Testing protein variants in a lab is slow and costly, so a computer model guesses which ones are
-              worth testing. The guesses are sometimes wrong. CERA watches for signs of that and tries to fix
-              its scoring rule while the search is running.
+      <ScrollCam />
+      <section className="home-hero">
+        <SplitHeading className="hero-title">Teach a search to doubt itself.</SplitHeading>
+        <p className="lead">A model picks proteins to test, then audits its own guesses.</p>
+        <ol className="process" aria-label="How to use it">
+          {process.map((label, i) => (
+            <li key={label}>
+              <span>{i + 1}</span>
+              {label}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="demo" className="home-demo" aria-label="Run a search">
+        <TryIt goals={goals} />
+      </section>
+
+      <div className="after">
+        <section className="home-block" aria-labelledby="rank-heading">
+          <Reveal>
+            <h2 data-reveal id="rank-heading">
+              The new predictor ranks better.
+            </h2>
+            <p data-reveal className="small">
+              Rank correlation, {newPredictor.labels} labelled variants. 1.00 is perfect.
             </p>
-            <div data-reveal className="actions">
-              <Link className="button" href="/experiments">
-                Try it live <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <Link className="button-quiet" href="/results">
-                See what we found
-              </Link>
+            <div data-reveal>
+              <BarPairs rows={newPredictor.ranking} />
             </div>
           </Reveal>
-        </Parallax>
-        <p className="hero-key">
-          Behind this text: each dot is a protein variant. Teal dots have been tested, ten at a time; the
-          orange dot is the best one found so far.
-        </p>
-        <a className="scroll-cue" href="#answer-heading">
-          <ArrowDown size={18} aria-hidden="true" /> The short answer
-        </a>
-      </section>
+        </section>
 
-      <section className="band" aria-labelledby="answer-heading">
-        <div className="band-inner">
-          <p className="eyebrow">The short answer</p>
-          <ScrubWords id="answer-heading" className="statement">
-            Fixing the scoring rule mid-search did not beat simply keeping it fixed.
-          </ScrubWords>
-          <Reveal className="tally" stagger={0.12}>
-            <div data-reveal>
-              <strong>
-                <CountUp value={primary.higher} />
-              </strong>
-              <span>times repair found a better variant</span>
+        <section className="home-block" aria-labelledby="search-heading">
+          <Reveal>
+            <h2 data-reveal id="search-heading">
+              It finds better proteins.
+            </h2>
+            <div data-reveal className="tally">
+              <div>
+                <strong>
+                  <CountUp value={search.higher} />
+                </strong>
+                <span>higher</span>
+              </div>
+              <div>
+                <strong>
+                  <CountUp value={search.tied} />
+                </strong>
+                <span>equal</span>
+              </div>
+              <div>
+                <strong className="is-warn">
+                  <CountUp value={search.lower} />
+                </strong>
+                <span>lower</span>
+              </div>
             </div>
-            <div data-reveal>
-              <strong>
-                <CountUp value={primary.tied} />
-              </strong>
-              <span>times it found an equally good one</span>
+            <div
+              className="split-bar"
+              role="img"
+              aria-label={`${search.higher} higher, ${search.tied} equal, ${search.lower} lower out of ${search.starts}`}
+            >
+              <span style={{ flexGrow: search.higher }} className="is-up" />
+              <span style={{ flexGrow: search.tied }} className="is-same" />
+              <span style={{ flexGrow: search.lower }} className="is-down" />
             </div>
-            <div data-reveal>
-              <strong className="is-warn">
-                <CountUp value={primary.lower} />
-              </strong>
-              <span>times it did worse</span>
-            </div>
+            <p data-reveal className="small">
+              {search.starts} matched searches, five proteins.
+            </p>
           </Reveal>
-          <p className="small">
-            Out of {primary.starts} matched searches on four test proteins. Each pair started from the same
-            measured variants, so the only difference was the strategy.
-          </p>
-        </div>
-      </section>
+        </section>
 
-      <section className="section split" aria-labelledby="round-heading">
-        <Reveal>
-          <p data-reveal className="eyebrow">
-            One search round
-          </p>
-          <h2 data-reveal id="round-heading">
-            Guess, test, check, fix.
-          </h2>
-          <p data-reveal>
-            Models guess a score for every untested variant. The ten most promising are tested. If the results
-            look wrong, a warning fires and repair tries to adjust the scoring rule. Ten rounds, at most 100
-            tests.
-          </p>
-          <Link data-reveal className="text-link" href="/workflow">
-            Walk through it step by step <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </Reveal>
-        <LoopDiagram />
-      </section>
-
-      <section className="section narrow-section" aria-labelledby="why-heading">
-        <Reveal>
-          <p data-reveal className="eyebrow">
-            Why repair lost
-          </p>
-          <h2 data-reveal id="why-heading" className="statement-dark">
-            It gave up too early.
-          </h2>
-          <p data-reveal className="lead">
-            After two failed fixes in a row, repair stopped searching, often with half its tests unused. When
-            we let it keep going, it matched the fixed rule in {neverGivesUp.tied} of {neverGivesUp.starts}{' '}
-            searches. So stopping explains the losses, but repair has not yet shown a clear gain.
-          </p>
-          <Link data-reveal className="text-link" href="/results">
-            Read all four findings <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </Reveal>
-      </section>
-
-      <section className="cta-band" aria-labelledby="cta-heading">
-        <Reveal className="cta-inner">
-          <h2 data-reveal id="cta-heading">
-            See it happen in about ten seconds.
-          </h2>
-          <p data-reveal>Pick a protein and watch all three strategies search from the same start.</p>
-          <Link data-reveal className="button button-light" href="/experiments">
-            Try it live <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        </Reveal>
-      </section>
+        <section className="home-block" aria-labelledby="repair-heading">
+          <Reveal>
+            <h2 data-reveal id="repair-heading">
+              Repair now helps on one protein.
+            </h2>
+            <div data-reveal className="tally">
+              <div>
+                <strong>
+                  <CountUp value={newPredictor.repair.higher} />
+                </strong>
+                <span>higher</span>
+              </div>
+              <div>
+                <strong>
+                  <CountUp value={newPredictor.repair.tied} />
+                </strong>
+                <span>equal</span>
+              </div>
+              <div>
+                <strong className="is-warn">
+                  <CountUp value={newPredictor.repair.lower} />
+                </strong>
+                <span>lower</span>
+              </div>
+            </div>
+            <p data-reveal className="small">
+              {newPredictor.repair.starts} matched searches against the fixed rule. The gain is on Hydro
+              P0A9X9.
+            </p>
+            <Link data-reveal className="text-link" href="/results">
+              All findings <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </Reveal>
+        </section>
+      </div>
     </>
   );
 }

@@ -61,6 +61,7 @@ export default async function RunRecord({ params }: { params: Promise<{ id: stri
         <p className="eyebrow">
           {datasetName(summary.dataset)}, starting sample {summary.seed}
           {summary.predictor === 'mixed' ? ', with neural networks' : ''}
+          {summary.predictor === 'augmented' ? ', language-model predictor' : ''}
           {summary.gemini ? ', Gemini fixes' : ''}
         </p>
         <h1>
@@ -81,10 +82,6 @@ export default async function RunRecord({ params }: { params: Promise<{ id: stri
 
       <section aria-labelledby="rounds-heading">
         <h2 id="rounds-heading">Round by round</h2>
-        <p className="small">
-          In each round the models guessed first, then the 10 chosen variants were revealed. Open a round to
-          see each guess next to its real result.
-        </p>
         <Reveal as="ol" className="rounds" stagger={0.05}>
           {review.batches.map((batch) => {
             const inside = batch.measurements.filter((m) => m.lower <= m.score && m.score <= m.upper).length;
@@ -168,10 +165,7 @@ export default async function RunRecord({ params }: { params: Promise<{ id: stri
 
       <section className="note" aria-labelledby="check-heading">
         <h2 id="check-heading">Check this record</h2>
-        <p>
-          Replays every choice from the saved predictions and confirms the record is consistent with the code
-          that made it.
-        </p>
+        <p>Replays every choice from the saved predictions.</p>
         <Link className="button-quiet" href={`/experiments/${id}/audit`}>
           <ShieldCheck size={18} aria-hidden="true" /> Check the recorded decisions
         </Link>

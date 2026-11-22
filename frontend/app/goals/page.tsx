@@ -11,12 +11,9 @@ export default async function Goals() {
   return (
     <div className="page narrow">
       <header className="page-head">
-        <p className="eyebrow">Tool, uses Gemini</p>
         <h1>Describe what you want in plain words.</h1>
         <p className="lead">
-          Gemini turns your sentence into the three settings of the scoring rule: caution about uncertain
-          guesses, caution about unfamiliar variants, and reward for variety. Your text is sent to Google and
-          may cost money.
+          Gemini turns a sentence into scoring settings. Your text goes to Google and may cost money.
         </p>
       </header>
       <GoalForm />

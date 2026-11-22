@@ -7,7 +7,7 @@ export type RunRequest = {
   dataset: string;
   seed: number;
   strategy: Strategy;
-  predictor: 'ridge' | 'mixed';
+  predictor: 'ridge' | 'mixed' | 'augmented';
   gemini: boolean;
   goal: string;
 };
@@ -19,7 +19,10 @@ export async function runStrategy(request: RunRequest): Promise<RunResult> {
   if (!Number.isInteger(seed) || seed < 0 || seed > 2147483647)
     return { error: 'The starting sample must be a whole number from 0 to 2,147,483,647.' };
   if (!['fixed', 'repair', 'keep'].includes(strategy)) return { error: 'Unknown strategy.' };
-  if (!['ridge', 'mixed'].includes(predictor) || (predictor === 'mixed' && dataset !== 'amylase'))
+  if (
+    !['ridge', 'mixed', 'augmented'].includes(predictor) ||
+    (predictor === 'mixed' && dataset !== 'amylase')
+  )
     return { error: 'The model with neural networks is available for Alpha amylase only.' };
   if (goal !== 'default' && !/^[0-9a-f]{32}:[0-9a-f]{64}$/.test(goal))
     return { error: 'Choose a valid saved goal.' };

@@ -63,20 +63,6 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
             ? `Repair gave up after ${repair.summary.new_measurements} tests.`
             : 'Every strategy used its full set of tests.'}
         </h1>
-        <p className="lead">
-          {order.every((k) => runs.get(k)!.summary.best_observed <= runs.get(k)!.curve[0].best_observed)
-            ? 'None of the strategies found anything better than the best of the 100 starting variants.'
-            : [
-                fixed &&
-                  keep &&
-                  `Repair that never gives up ${verdict(keep.summary.best_observed, fixed.summary.best_observed)} the fixed rule.`,
-                fixed &&
-                  repair &&
-                  `Normal repair ${verdict(repair.summary.best_observed, fixed.summary.best_observed)} the fixed rule.`,
-              ]
-                .filter(Boolean)
-                .join(' ')}
-        </p>
       </header>
 
       <ScoreChart
@@ -87,11 +73,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
           gaveUp: runs.get(s)!.summary.stop_reason === 'failed_repairs',
         }))}
       />
-      <p className="small">
-        Higher is better. Lines that overlap found the same variants. For reference, the best variant anywhere
-        in this dataset scores {any.pool_best.toFixed(3)}; we only know that because a real lab measured every
-        one.
-      </p>
+      <p className="small">Higher is better. Best in dataset: {any.pool_best.toFixed(3)}.</p>
 
       <Reveal className="cards">
         {order.map((s) => {
@@ -100,7 +82,6 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
           return (
             <article data-reveal key={s} className={`card card-${s}`}>
               <h2>{strategies[s].name}</h2>
-              <p>{strategies[s].about}</p>
               <dl>
                 <div>
                   <dt>Variants tested</dt>
@@ -127,23 +108,6 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
           );
         })}
       </Reveal>
-
-      <section className="note" aria-labelledby="notice-heading">
-        <h2 id="notice-heading">What to notice</h2>
-        <ul>
-          <li>
-            Repair only changes the rule after a warning, and only if the change passes its safety checks.
-          </li>
-          <li>
-            When fixes keep failing, normal repair stops. That leaves tests unused, which is why it can end
-            lower than the fixed rule.
-          </li>
-          <li>One start is one example. The findings page counts many starts on several proteins.</li>
-        </ul>
-        <Link className="text-link" href="/results">
-          See the findings across many starts <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </section>
     </div>
   );
 }

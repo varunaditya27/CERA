@@ -20,10 +20,6 @@ export function PredictionForm({ reference }: { reference: string }) {
     <>
       <form action={action} className="prediction-form" onSubmit={() => setSubmitted(sequence)}>
         <label htmlFor="sequence">Amino-acid sequence</label>
-        <p id="sequence-help">
-          Start from the natural enzyme, then change up to four letters. Allowed letters: A C D E F G H I K L
-          M N P Q R S T V W Y.
-        </p>
         <div className="actions">
           <button type="button" className="button-quiet" onClick={() => setSequence(reference)}>
             Start from the natural enzyme
@@ -38,7 +34,7 @@ export function PredictionForm({ reference }: { reference: string }) {
           spellCheck={false}
           autoCapitalize="none"
           autoCorrect="off"
-          aria-describedby="sequence-help sequence-count"
+          aria-describedby="sequence-count"
           value={sequence}
           onChange={(event) => setSequence(event.target.value)}
         />

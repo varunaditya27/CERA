@@ -39,12 +39,7 @@ export default async function Proteins() {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Proteins</p>
         <h1>The measured data behind every search.</h1>
-        <p className="lead">
-          Each dataset is a table of protein variants that a real lab already measured. The search sees a
-          score only after it chooses that variant, just as it would in a real experiment.
-        </p>
       </header>
       <div className="cards">
         {used.map((p) => (
@@ -54,10 +49,6 @@ export default async function Proteins() {
             {count(p.id) !== undefined && (
               <p className="big-number">{count(p.id)?.toLocaleString('en')} variants</p>
             )}
-            <p>{p.what}</p>
-            <p>
-              <strong>What makes it hard:</strong> {p.hard}
-            </p>
             <p className="small">{p.use}</p>
             <a className="text-link" href={p.source} rel="noreferrer" target="_blank">
               Original data source
@@ -65,9 +56,6 @@ export default async function Proteins() {
           </article>
         ))}
       </div>
-      <p className="small">
-        Two more datasets (GB1 and green fluorescent protein) were catalogued but not used in the studies.
-      </p>
     </div>
   );
 }

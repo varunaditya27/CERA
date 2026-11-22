@@ -12,12 +12,7 @@ export default async function Experiments() {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Try it live</p>
         <h1>Run three strategies from the same start.</h1>
-        <p className="lead">
-          The computer plays scientist. It starts with 100 variants whose scores are known, then picks 10 more
-          to test in each round. Tests are simulated by revealing scores that a real lab already measured.
-        </p>
       </header>
       {runs === null && (
         <p className="error" role="alert">
@@ -39,6 +34,7 @@ export default async function Experiments() {
                       {datasetName(run.dataset)}, start {run.seed}
                       {run.goal_id ? ', written goal' : ''}
                       {run.predictor === 'mixed' ? ', with neural networks' : ''}
+                      {run.predictor === 'augmented' ? ', language-model predictor' : ''}
                       {run.gemini ? ', Gemini fixes' : ''}
                     </span>
                     <span>

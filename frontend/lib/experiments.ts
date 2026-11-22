@@ -4,7 +4,7 @@ export type Experiment = {
   id: string;
   dataset?: string;
   goal_id?: string | null;
-  predictor?: 'ridge' | 'mixed';
+  predictor?: 'ridge' | 'mixed' | 'augmented';
   device?: 'cpu' | 'cuda' | null;
   seed: number;
   repair: boolean;

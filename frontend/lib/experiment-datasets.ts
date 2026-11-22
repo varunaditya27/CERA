@@ -8,50 +8,24 @@ export const experimentDatasets = {
 
 export type ProteinId = keyof typeof experimentDatasets;
 
-export const proteinNotes: Record<ProteinId, { role: string; about: string }> = {
-  amylase: {
-    role: 'Practice protein',
-    about: 'An enzyme that breaks down starch. We used it to build and tune the method.',
-  },
-  ired: {
-    role: 'Test protein',
-    about: 'An enzyme used to make medicines. Hard because good variants often need several changes.',
-  },
-  'hydro-P06241': {
-    role: 'Test protein',
-    about: 'A small protein whose stability depends on its tightly packed core.',
-  },
-  'hydro-P01053': {
-    role: 'Test protein',
-    about: 'A second core-packing protein with a different shape.',
-  },
-  'hydro-P0A9X9': {
-    role: 'Test protein',
-    about: 'A third core-packing protein, from bacteria.',
-  },
-};
-
 export function datasetName(id: string | undefined): string {
   return experimentDatasets[id as ProteinId] ?? (id || 'Alpha amylase');
 }
 
 export type Strategy = 'fixed' | 'repair' | 'keep';
 
-export const strategies: Record<Strategy, { name: string; short: string; about: string }> = {
+export const strategies: Record<Strategy, { name: string; short: string }> = {
   fixed: {
     name: 'Fixed rule',
     short: 'Fixed',
-    about: 'Keeps the same scoring rule for the whole search. This is the standard approach.',
   },
   repair: {
     name: 'Repair',
     short: 'Repair',
-    about: 'Changes the scoring rule when a warning fires, and gives up after two failed fixes in a row.',
   },
   keep: {
-    name: 'Repair, never gives up',
-    short: 'Never gives up',
-    about: 'Repairs the same way, but keeps searching with the current rule when fixes fail.',
+    name: 'Repair, never stops',
+    short: 'Never stops',
   },
 };
 
@@ -72,4 +46,5 @@ export const warningWords: Record<string, string> = {
   support_shift: 'Picked variants unlike anything known',
   diversity: 'The batch was too similar',
   constraint: 'A rule was broken',
+  evidence: 'Evidence favoured the other weights',
 };
