@@ -26,6 +26,11 @@ PYTHONPATH=backend:. python3 -m unittest discover -s backend/tests -t backend
 PYTHONPATH=backend:. python3 -m unittest discover -s backend/tests/rewards -t backend   # one area
 PYTHONPATH=backend:. python3 -m unittest tests.rewards.test_reward                      # one file
 
+# Language-model predictor: features once on a GPU, then benchmark and matched search comparison
+PYTHONPATH=backend:. python3 -m scripts.predictor.extract_features facebook/esm2_t33_650M_UR50D
+PYTHONPATH=backend:. python3 -m scripts.predictor.benchmark
+PYTHONPATH=backend:. python3 -m scripts.predictor.compare_search amylase 10
+
 # Scripts are modules of the scripts package, grouped by topic
 PYTHONPATH=backend:. python3 -m scripts.data.audit_data
 
@@ -37,16 +42,16 @@ latexmk -xelatex -outdir=/tmp/cera-report report/CERA_final_report.tex
 - Audits that compare recorded source fingerprints (mixed-search, held-out shift, mixed held-out, GPU mixed-predictor) detect changed code and re-run themselves from the commit their records were frozen at, via `scripts/reporting/legacy_audit.py` (run from the repo root). Add the same `except CodeChanged: rerun_with_recorded_code(...)` wrapper to any new audit that checks code fingerprints.
 - Script output directories and run-log files must not already exist; scripts refuse to overwrite. Pick a new path under `output/`.
 - Do not stop servers with `pkill -f`; use `fuser -k 8000/tcp` (see global rules).
-- `frontend/AGENTS.md` warns this Next.js version has breaking changes: read `frontend/node_modules/next/dist/docs/` before writing frontend code. The stylesheet follows Hallmark's app-screen rules (tokens only, no literal colours, 4px spacing, no tracked-caps labels); check with `node ~/.claude/skills/hallmark/scripts/sloplint.mjs frontend/app/globals.css --scope app --render --url <route>`, then `npm run check:a11y` (axe-core and a keyboard Tab walk; needs both servers up, `CHROME_PATH` and `CERA_WEB_URL`). Surfaces are separated by tone and space, not 1px lines; real tables and form fields are the exception. Motion is a short staggered entrance (transform and opacity only, with a reduced-motion fallback) at the end of `globals.css`.
+- `frontend/AGENTS.md` warns this Next.js version has breaking changes: read `frontend/node_modules/next/dist/docs/` before writing frontend code. The stylesheet follows Hallmark's app-screen rules (tokens only, no literal colours, 4px spacing, no tracked-caps labels); check with `node ~/.claude/skills/hallmark/scripts/sloplint.mjs frontend/app/globals.css --scope app --render --url <route>`, then `npm run check:a11y` (axe-core and a keyboard Tab walk; needs both servers up, `CHROME_PATH` and `CERA_WEB_URL`). The home page opens on the live demo; one persistent WebGL landscape (`components/landscape.tsx`, state in `lib/scene-store.ts`) sits behind every page and each route sets its camera preset. The app has an explicit dark and light theme (`data-theme` on `<html>`, tokens in `globals.css`). Surfaces are separated by tone and space, not 1px lines; real tables and form fields are the exception. Motion is a short staggered entrance (transform and opacity only, with a reduced-motion fallback) at the end of `globals.css`.
 
 ## Architecture
 
 `backend/app/` packages:
 
 - `datasets`: identifies and loads source CSVs in `data/raw/` (amylase, IRED, hydro, FLIP2).
-- `features`: ESM-2 sequence vectors with a fingerprinted `.npz` cache (`output/representations/`). Caches contain no scores and are validated against exact ordered ids and settings.
+- `features`: `variant_features.py` computes per-variant zero-shot scores and embeddings from any ESM-2 size on the GPU; `variant_vectors.py` packs them with mutation indicators into candidate vectors (files under `output/variant_features/`, made by `scripts/predictor/extract_features.py`). ESM-2 sequence vectors with a fingerprinted `.npz` cache (`output/representations/`). Caches contain no scores and are validated against exact ordered ids and settings.
 - `experiments`: `Experiment` is the measurement runner. It hides scores until a candidate is revealed within a budget and logs each selection before its revealed result. Also holds selection, acquisition rules, local search and evaluation.
-- `predictors`: ridge group, mixed (ridge plus neural) predictor, prediction ranges and calibration.
+- `predictors`: `augmented_group.py` (the default web predictor: blended ridge models on language-model features, studied in `docs/studies/predictor/`), ridge group, mixed (ridge plus neural) predictor, prediction ranges and calibration.
 - `rewards`: reward spec, warning checks, rule-based repair engine, rollback monitor, repair coordinator.
 - `llm`: Gemini integrations (goal compiler, repair advisor). Repairs are menu-limited and locally verified, with a local fallback when the provider fails.
 - `analysis`: replays and audits saved studies from their records.

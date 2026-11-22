@@ -781,3 +781,11 @@ This is the running record for later review. Add dated entries as work proceeds.
 - Checked the Amylase close-to-far position split with the existing five-ridge static prediction protocol. Median coverage was 90.2% and median rank correlation was 0.0005 across ten starts. Reproduced the report byte for byte. This development check assesses prediction across the position split. [Findings](../studies/amylase/position_shift.md)
 
 - Reconciled the integrated status and completion review with the current results, including all three shift types in static prediction, the limited recovery follow-up, the browser walkthrough, the workshop draft and the full primary-study replay. The [submission notes](../overview/submission_readiness.md) are the index for guide review.
+
+- Replaced the whole-sequence-average predictor with a language-model predictor: a zero-shot score and changed-position embeddings from ESM-2 650M, mutation indicators and a blend of three ridge-type models. Benchmarked it on six proteins against the earlier predictor, then compared 50 matched searches. Added adaptive prediction ranges and measured coverage. Tried averaging zero-shot scores across model sizes and the 3-billion-parameter model; neither helped. [Study](../studies/predictor/augmented_predictor.md)
+
+- Rebuilt the web workspace: demo-first home page, one persistent 3D landscape behind every page, an explicit light theme, grouped navigation and a new brand mark.
+
+- Measured which reward weights suit which protein, then replaced menu-based repair for the language-model predictor with evidence-driven repair (UCB1 over two weight settings). Over 40 matched searches it found a higher best score in 17, equal in 16, lower in 7. The web workspace uses it for the Repair strategy with that predictor. [Study](../studies/predictor/augmented_predictor.md)
+
+- Cut explanatory text across the web workspace, removed the cursor halo, magnetic buttons and pointer parallax, made the header opaque, and rebuilt the home page as headline, three steps, demo and evidence.

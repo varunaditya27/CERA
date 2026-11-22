@@ -30,6 +30,10 @@ Terms are grouped by topic. Where a definition rests on an outside source, the l
 - **Ridge regression.** A simple prediction model that keeps its weights small to avoid unstable fits.
 - **Predictor group.** Several models trained together; their disagreement is used as a measure of uncertainty.
 - **Mixed predictor.** An experimental group of three ridge models and two small neural networks, developed on Amylase only.
+- **Zero-shot score.** How much more or less likely a protein language model finds a variant's new residues than the original ones, computed without any labelled data. CERA's newer predictor uses it as a prior.
+- **Rank correlation (Spearman).** How well a predictor orders variants, from -1 to 1; 1 is a perfect ordering. Ranking matters more than exact values because the search picks the top variants.
+- **Adaptive prediction range.** A range whose width is multiplied after each batch by `exp(rate x (miss share - 0.1))`, widening when too many measured scores fall outside it. After [Gibbs and Candes 2021](https://arxiv.org/abs/2106.00170).
+- **Evidence-driven repair.** Repair that switches between reward weight settings using the lift (mean measured score of a batch relative to what was already known) each setting's batches produced. It chooses with UCB1, which favours the option with the best average plus a bonus for being tried less.
 - **Prediction range.** An interval around a prediction that should contain the measured score most of the time.
 - **Coverage.** The fraction of measured scores that fall inside their prediction ranges. A 90% range that covers 90% of scores is well calibrated.
 - **Calibration.** Setting the width of the ranges using measured examples held back for that purpose.

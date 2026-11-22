@@ -31,6 +31,8 @@ Everything here replays measured data from public benchmarks. No new laboratory 
 
 A working research prototype. The backend, the command-line studies and the local web workspace run and are tested. A 360-run four-protein comparison, two follow-up studies and several development checks are complete and audited. The comparison did not show that repair improves the final best score, and the proposed after-repair targets are not yet established. [Project status and results](docs/overview/status_and_results.md) has the numbers and what remains unproven.
 
+The web workspace opens on a live search and uses a language-model predictor by default; see the [predictor study](docs/studies/predictor/augmented_predictor.md). It has a dark and a light theme, and one 3D landscape behind every page whose camera position and contents follow the page.
+
 ## Quick start
 
 ```sh
@@ -42,13 +44,15 @@ cd frontend && npm ci && npm run build && npm run start -- --hostname 127.0.0.1
 
 Open `http://127.0.0.1:3000`. The workspace is single-user and has no authentication, so keep both servers on the loopback address. Full setup, data download and a CPU-only install are in the [setup guide](docs/guides/setup.md).
 
+The language-model predictor needs score-free feature files made once with a GPU: `PYTHONPATH=backend:. python3 -m scripts.predictor.extract_features facebook/esm2_t33_650M_UR50D` (about 15 minutes on an 8 GB card). Without them, choose the earlier predictor in the web workspace.
+
 Run the tests with `PYTHONPATH=backend:. python3 -m unittest discover -s backend/tests -t backend`.
 
 ## Documentation
 
 - [Overview](docs/overview/status_and_results.md): current status and results, the [completion review](docs/overview/completion_review.md), [submission readiness](docs/overview/submission_readiness.md), the [roadmap](docs/overview/roadmap.md) and [how to reproduce results](docs/overview/reproducing_results.md).
 - [Guides](docs/guides/setup.md): [setup](docs/guides/setup.md), a verified [demo walkthrough](docs/guides/demo.md), a [listening-review task sheet](docs/guides/listening_review.md), [running studies](docs/guides/running_studies.md) and the [web workspace](docs/guides/web_workspace.md).
-- [Studies](docs/studies/): protocol and findings for each study, grouped into [Amylase](docs/studies/amylase/), [repair](docs/studies/repair/), [warnings](docs/studies/warnings/), [multi-protein](docs/studies/multiprotein/) and [mixed predictor](docs/studies/hybrid/).
+- [Studies](docs/studies/): protocol and findings for each study, grouped into the [language-model predictor](docs/studies/predictor/augmented_predictor.md), [Amylase](docs/studies/amylase/), [repair](docs/studies/repair/), [warnings](docs/studies/warnings/), [multi-protein](docs/studies/multiprotein/) and [mixed predictor](docs/studies/hybrid/).
 - [Background](docs/background/literature_review.md): literature review, dataset evidence, feasibility notes. [Data preparation](docs/data/) covers IRED and Hydro, and [data/SOURCES.md](data/SOURCES.md) lists sources and licences.
 - [Workspace](docs/workspace/): the goal compiler, Gemini usage accounting and the local decision audit.
 - [Work log](docs/history/work_log.md): decisions and checks in date order.

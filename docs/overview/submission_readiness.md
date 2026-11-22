@@ -14,6 +14,10 @@ From the repository root, run `python3 -m scripts.reporting.package_submission_r
 
 The [standalone literature review](../background/literature_review.md) connects the benchmark, reward, and prediction-range research to the implemented evaluation. It accompanies the report and the original proposal.
 
+## College format
+
+The report cover follows the cover of the synopsis for IS353IA Lab Part B: department, course, student names and USNs, semester and section (5th semester, ISE B), lab batch (B3) and academic year (2026-27). The faculty guide and the date of submission are left as blank lines on the cover for the team to fill in. The report title is the full title used in the synopsis. The presentation's title slide carries the same details. The college's own report template, if it has one beyond the synopsis cover, has not been supplied, so the report keeps its existing section structure.
+
 A [workshop draft](workshop_draft.md) presents the early-stopping result for guide review. Its scope is the retrospective evaluation and its limitations. Venue selection and submission remain for the authors and guide to decide.
 
 ## Core evidence
@@ -82,7 +86,7 @@ The Results and Experiments pages and all 14 presentation slides had zero report
 
 1. Review the report and presentation with the project guide against the institution's required format, author names and assessment criteria. The repository does not establish those final administrative requirements; do not invent signatures or approvals.
 2. The report PDF was rendered and checked for layout, and its source is included. Relative evidence links work in the repository layout; package supporting records if the report is moved elsewhere.
-3. The latest full backend run passed 193 tests (189 plus four for the IRED selection check and the audit helpers). The production frontend build and live HTTP workflow also passed their checks. Playwright verified the demo flow and keyboard navigation through all 14 presentation slides at 390 px wide. Desktop Results and mobile review screenshots were inspected. Screen-reader behavior remains unchecked. A fresh decision audit checked all 360 primary-study records. The regenerated evaluation report matched the committed report byte for byte. [Audit capture](../../output/multiprotein/four_protein/matched_eval_51_60_audit_rerun.json) [Status report](status_and_results.md)
+3. The latest full backend run passed 205 tests (193 earlier tests plus twelve added for the language-model predictor and the web workspace). The production frontend build and live HTTP workflow also passed their checks. Playwright verified the demo flow and keyboard navigation through all 14 slides of the earlier presentation at 390 px wide; the updated 17-slide deck had no axe-core violations at 390 px and 1280 px on 22 November 2026, and its new slide has not been walked by keyboard. Desktop Results and mobile review screenshots were inspected. Screen-reader behavior remains unchecked. A fresh decision audit checked all 360 primary-study records. The regenerated evaluation report matched the committed report byte for byte. [Audit capture](../../output/multiprotein/four_protein/matched_eval_51_60_audit_rerun.json) [Status report](status_and_results.md)
 4. Use the workshop draft for guide review if a paper is appropriate. The synopsis makes the paper conditional.
 
 ## Research context
