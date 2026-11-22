@@ -1282,3 +1282,8 @@ details summary {
     display: none;
   }
 }
+/* SplitText wraps each word in a clipping mask; leave room for letter tails. */
+.hero-title > * {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
