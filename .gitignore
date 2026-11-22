@@ -17,3 +17,4 @@ output/web_runs/
 output/web_goals/
 .hallmark/
 .taste-skill/
+output/variant_features/*.npz
