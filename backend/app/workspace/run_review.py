@@ -34,6 +34,7 @@ def review_run(run_id):
         raise ValueError('Run summary mismatch')
     batches, warnings, repairs = [], {}, {}
     pending = None
+    previous_arm = None
     for event in events:
         if event['event'] == 'selection':
             pending = event
@@ -47,6 +48,12 @@ def review_run(run_id):
             pending = None
         elif event['event'] == 'warning':
             warnings.setdefault(event['round'], []).append({'type': event['type'], 'status': event['status']})
+        elif event['event'] == 'method' and event['settings'].get('weight_arm') is not None:
+            arm = event['settings']['weight_arm']
+            if previous_arm is not None and arm != previous_arm:
+                repairs.setdefault(event['settings']['round'], []).append(
+                    {'warning': 'evidence', 'status': 'accepted', 'attempts': [], 'advice_source': None})
+            previous_arm = arm
         elif event['event'] == 'method' and 'repair_actions' in event['settings']:
             settings = event['settings']
             actions = []

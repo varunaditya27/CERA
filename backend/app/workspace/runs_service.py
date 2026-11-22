@@ -28,7 +28,7 @@ def run_experiment(seed, repair, gemini=False, dataset='amylase', goal_id=None, 
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise RunBusy from error
-        if predictor not in ('ridge', 'mixed') or (predictor == 'mixed' and dataset != 'amylase'):
+        if predictor not in ('ridge', 'mixed', 'augmented') or (predictor == 'mixed' and dataset != 'amylase'):
             raise ValueError('Unsupported predictor and dataset')
         hybrid_device = None
         if predictor == 'mixed':
@@ -56,7 +56,9 @@ def run_experiment(seed, repair, gemini=False, dataset='amylase', goal_id=None, 
         run_pilot(directory, seed=seed, reward_spec=spec,
                   reward_origin=origin,
                   repair=repair, repair_advisor=advisor, repair_model=model, dataset=dataset, hybrid_device=hybrid_device,
-                  stop_on_failed_repairs=stop_early)
+                  stop_on_failed_repairs=stop_early,
+                  augmented=predictor == 'augmented',
+                  adaptive_weights=predictor == 'augmented' and repair and stop_early and not gemini)
         events = [json.loads(line) for line in (directory / 'run.jsonl').read_text(encoding='utf-8').splitlines()]
         data, reference, loader = dataset_source(dataset)
         _, scores, train, data_hash, ref_hash = loader(data, reference, spec['hard_constraints']['max_mutations'])
@@ -65,11 +67,16 @@ def run_experiment(seed, repair, gemini=False, dataset='amylase', goal_id=None, 
         warnings = {}
         accepted = provider_attempts = provider_fallbacks = 0
         provider_tokens = provider_usage_reports = 0
+        previous_arm = None
         for event in events:
             if event.get('event') == 'warning' and event.get('status') == 'triggered':
                 kind = event['type']
                 warnings[kind] = warnings.get(kind, 0) + 1
             if event.get('event') == 'method':
+                arm = event.get('settings', {}).get('weight_arm')
+                if arm is not None:
+                    accepted += previous_arm is not None and arm != previous_arm
+                    previous_arm = arm
                 for action in event.get('settings', {}).get('repair_actions', []):
                     accepted += action.get('status') == 'accepted'
                     advice = action.get('advice')

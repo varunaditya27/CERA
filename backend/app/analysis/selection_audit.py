@@ -64,6 +64,9 @@ def audit_decisions(events, sequences, scores, train, vectors, cache_hash):
                 fit_ready = True
                 require(settings['member_seeds'] == generator.sample(range(2**32), 5)
                         and settings['fitting_ids'] == sorted(set(known) - set(reserved)), 'Fitting roles or seeds differ')
+            if settings.get('round_spec') is not None:
+                spec = copy.deepcopy(settings['round_spec'])
+                validate_spec(spec)
             if 'reward_distance' in settings:
                 distance = settings['reward_distance']
                 saved_selection = settings['reward_selection']

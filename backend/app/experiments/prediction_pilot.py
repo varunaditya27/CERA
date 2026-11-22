@@ -1,5 +1,6 @@
 """Run an exploratory representation-based prediction-range pilot."""
 import importlib.metadata
+import math
 import copy
 import random
 import time
@@ -14,6 +15,8 @@ from app.experiments.acquisition import acquisition_scores, choose_acquisition
 from app.predictors.calibration_policy import recent_calibration
 from app.experiments.local_search import propose_local
 from app.predictors.prediction_intervals import interval_radius
+from app.features.variant_vectors import cache_path, load_variant_vectors
+from app.predictors.augmented_group import fit_augmented_group
 from app.predictors.hybrid_predictor import fit_hybrid_group, hybrid_configuration
 from app.predictors.predictor_group import fit_group, predict_group, predict_members
 from app.predictors.range_report import summarize_ranges
@@ -25,16 +28,20 @@ from app.rewards.disagreement_targets import disagreement_targets
 from app.rewards.reward_distance import known_distances, normalized_distances
 from app.rewards.reward_selection import select_batch
 from app.rewards.reward_spec import validate_spec
+from app.rewards.weight_arms import WeightArms
 from app.experiments.selection import PENALTIES
 from app.rewards.warning_checks import (constraint_warning, coverage_warning, disagreement_warning,
                                 distance_snapshot, diversity_warning, support_warning)
+
+ADAPT_RATE = 1.0
 
 
 def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, reward_origin=None,
               repair=False, repair_advisor=None, repair_model=None, dataset='amylase', acquisition=None,
               local_search=None, targeted_disagreement=False, direct_diversity=False, initial_pool='train',
               stop_on_failed_repairs=True, bypass_evidence_gate=False, disabled_repair_terms=(),
-              universal_penalty=False, apply_last_rejected=False, rollback_monitor=False, reactive_calibration=False, hybrid_device=None):
+              universal_penalty=False, apply_last_rejected=False, rollback_monitor=False, reactive_calibration=False, hybrid_device=None,
+              augmented=False, adaptive_weights=False):
     if acquisition not in (None, 'ucb', 'ei') or (acquisition is not None and (reward_spec is not None or repair)):
         raise ValueError('Invalid acquisition configuration')
     if (local_search not in (None, 'genetic', 'adalead') or
@@ -75,12 +82,20 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
              or not stop_on_failed_repairs or bypass_evidence_gate or disabled_repair_terms
              or universal_penalty or apply_last_rejected))):
         raise ValueError('Hybrid prediction is restricted to isolated Amylase reward runs')
+    if not isinstance(adaptive_weights, bool) or (adaptive_weights and not (
+            augmented and repair and reward_spec is not None and repair_advisor is None)):
+        raise ValueError('Adaptive weights need the augmented predictor, repair mode and no advisor')
+    if not isinstance(augmented, bool) or (augmented and (hybrid_device or local_search is not None)):
+        raise ValueError('Augmented prediction cannot combine with the mixed predictor or local search')
     hybrid_config = hybrid_configuration(hybrid_device) if hybrid_device else None
     if reward_spec is not None:
         reward_spec = copy.deepcopy(reward_spec)
         validate_spec(reward_spec)
     data_path, reference_path, loader = dataset_source(dataset)
-    if dataset == 'amylase':
+    if augmented:
+        cache = cache_path(dataset)
+        vectors, cache_hash = load_variant_vectors(dataset)
+    elif dataset == 'amylase':
         cache, cache_hash = CACHE, CACHE_SHA256
         vectors = load_verified_representations()
     elif dataset == 'ired':
@@ -109,10 +124,14 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
         history = []
         round_number = 0
         failures = 0
+        range_scale = 1.0
+        arms = WeightArms(reward_spec) if adaptive_weights else None
         monitor = RollbackMonitor() if rollback_monitor else None
         run.record_settings({'method': ('esm_bootstrap_ridge_' + local_search if local_search else
                                        'esm_bootstrap_ridge_' + acquisition if acquisition else
                                        'esm_hybrid_reward' if hybrid_device else
+                                       'esm_augmented_reward' if augmented and reward_spec else
+                                       'esm_augmented_greedy' if augmented and acquisition is None else
                                        'esm_bootstrap_ridge_reward' if reward_spec else 'esm_bootstrap_ridge_greedy'),
                              'acquisition': acquisition, 'local_search': local_search,
                              'dataset': dataset,
@@ -126,7 +145,7 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
                              'apply_last_rejected': apply_last_rejected,
                              'rollback_monitor': rollback_monitor,
                              'reactive_calibration': reactive_calibration,
-                             'hybrid_device': hybrid_device,
+                             'hybrid_device': hybrid_device, 'augmented': augmented, 'adaptive_weights': adaptive_weights,
                              'hybrid_source_sha256': source_hashes(('hybrid_predictor.py',)) if hybrid_device else None,
                              'hybrid_configuration': hybrid_config,
                              'calibration_source_sha256': source_hashes(('calibration_policy.py',)) if reactive_calibration else None,
@@ -154,10 +173,14 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
                 models, penalty, hybrid_fit = fit_hybrid_group(vectors, known, fitting, reserved, seed,
                                                                 member_seeds, hybrid_device)
                 hybrid_fit_seconds = time.perf_counter() - hybrid_start
+            elif augmented:
+                models, penalty, augmented_fit = fit_augmented_group(vectors, known, fitting, reserved, seed, member_seeds)
             else:
                 models, penalty = fit_group(vectors, known, fitting, reserved, seed, member_seeds)
             calibration_predictions, _ = predict_group(models, vectors, reserved)
             radius = interval_radius(calibration_predictions, [known[identifier] for identifier in reserved])
+            if augmented:
+                radius *= range_scale
             candidate_sequences = run.candidates
             candidates = sorted(candidate_sequences)
             means, spreads = predict_group(models, vectors, candidates)
@@ -168,6 +191,9 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
                               'fitting_ids': fitting, 'interval_radius': radius}
             if reactive_calibration:
                 round_settings['calibration_ids'] = reserved
+            if augmented:
+                round_settings['augmented_fit'] = augmented_fit
+                round_settings['range_scale'] = range_scale
             if hybrid_device:
                 round_settings['hybrid_fit'] = hybrid_fit
                 round_settings['hybrid_fit_seconds'] = hybrid_fit_seconds
@@ -199,10 +225,13 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
                 features = {i: {'sequence': candidate_sequences[i], 'mean': ranges[i]['mean'],
                                 'spread': ranges[i]['spread'], 'distance': distance['distances'][i]}
                             for i in candidates}
-                selected = select_batch(reward_spec, features, reference, run.remaining)
+                arm = arms.choose() if arms else None
+                round_spec = arms.specs[arm] if arms else reward_spec
+                selected = select_batch(round_spec, features, reference, run.remaining)
                 chosen = [entry['id'] for entry in selected]
                 run.record_settings({'round': round_number, 'reward_distance': distance,
-                                     'reward_selection': selected})
+                                     'reward_selection': selected, 'weight_arm': arm,
+                                     'round_spec': round_spec if arms else None})
             if repair:
                 known_ids = sorted(known)
                 known_means, known_spreads = predict_group(models, vectors, known_ids)
@@ -243,6 +272,11 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
             snapshot = distance_snapshot(sorted(known), chosen, vectors)
             run.record_settings({'round': round_number, 'distance_snapshot': snapshot})
             measurements = run.reveal(chosen, prediction_ranges=ranges)
+            if arms:
+                arms.observe(arm, list(measurements.values()), list(known.values()))
+            if augmented:
+                missed = sum(not ranges[i]['lower'] <= v <= ranges[i]['upper'] for i, v in measurements.items())
+                range_scale = min(20.0, max(0.5, range_scale * math.exp(ADAPT_RATE * (missed / len(measurements) - 0.1))))
             support = support_warning(snapshot, ranges, measurements)
             run.record_warning(round_number, support)
             history.extend((identifier, ranges[identifier]['lower'] <= score <= ranges[identifier]['upper'])
@@ -257,7 +291,7 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
                 if monitoring_events:
                     run.record_settings({'round': round_number, 'rollback_events': monitoring_events})
                     rolled_back = any(event['status'] == 'rolled_back' for event in monitoring_events)
-            if repair and run.stop_reason is None and not rolled_back:
+            if repair and not adaptive_weights and run.stop_reason is None and not rolled_back:
                 previous_spec = copy.deepcopy(reward_spec) if monitor is not None else None
                 warnings = {'support_shift': support, 'coverage': coverage,
                             'disagreement': disagreement, 'diversity': diversity}
