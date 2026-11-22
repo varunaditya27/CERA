@@ -50,3 +50,19 @@ class LocalDecisionAuditTest(unittest.TestCase):
             with patch('app.api.web_experiments.audit_run', side_effect=ImportError):
                 self.assertEqual(client.get(audit_url).status_code, 409)
             self.assertEqual(TestClient(app, client=('192.0.2.1', 50000)).get(audit_url).status_code, 403)
+
+    def test_repair_without_early_stop_uses_full_budget_and_passes_checks(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(runs_service, 'RUNS', Path(directory)):
+            client = TestClient(app, client=('127.0.0.1', 50000))
+            response = client.post('/api/experiments/amylase', json={'seed': 17, 'repair': True, 'stop_early': False})
+            self.assertEqual(response.status_code, 201, response.text)
+            summary = response.json()
+            self.assertFalse(summary['stop_early'])
+            self.assertEqual((summary['new_measurements'], summary['stop_reason']), (100, 'budget_exhausted'))
+            run_id = summary['id']
+            self.assertEqual(client.get('/api/experiments/run/' + run_id + '/review').status_code, 200)
+            audit = client.get('/api/experiments/run/' + run_id + '/audit')
+            self.assertEqual(audit.status_code, 200, audit.text)
+            self.assertGreater(audit.json()['repair_replays_checked'], 0)
+            rejected = client.post('/api/experiments/amylase', json={'seed': 17, 'stop_early': False})
+            self.assertEqual(rejected.status_code, 422)

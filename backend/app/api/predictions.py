@@ -35,6 +35,11 @@ def prediction_resources():
     return model, vectors, reference
 
 
+@router.get('/api/predictions/amylase/reference')
+def amylase_reference():
+    return {'sequence': ''.join(REFERENCE.read_text(encoding='utf-8').splitlines()[1:]), 'max_changes': 4}
+
+
 @router.post('/api/predictions/amylase')
 def predict_amylase(request: PredictionRequest):
     sequence = request.sequence.strip().upper()

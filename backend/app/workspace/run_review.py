@@ -18,6 +18,7 @@ def review_run(run_id):
     dataset = summary.get('dataset', 'amylase')
     if (setup['dataset'] != dataset or events[0]['seed'] != summary['seed']
             or setup['repair'] != summary['repair']
+            or setup['stop_on_failed_repairs'] != summary.get('stop_early', True)
             or setup.get('hybrid_device') != summary.get('device')
             or (setup.get('hybrid_device') is not None) != (summary.get('predictor', 'ridge') == 'mixed')):
         raise ValueError('Run settings mismatch')

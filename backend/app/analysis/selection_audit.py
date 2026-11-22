@@ -39,7 +39,7 @@ def audit_decisions(events, sequences, scores, train, vectors, cache_hash):
     require(setup['cache_sha256'] == cache_hash and setup['role_seed'] == 3 and setup['member_seed'] == 4
             and setup['acquisition'] is None and setup['local_search'] is None
             and not setup['targeted_disagreement'] and not setup['direct_diversity']
-            and setup['stop_on_failed_repairs'] and not setup['bypass_evidence_gate']
+            and (setup['stop_on_failed_repairs'] or setup['repair']) and not setup['bypass_evidence_gate']
             and not setup['disabled_repair_terms'] and not setup['universal_penalty']
             and not setup['apply_last_rejected'] and not setup['rollback_monitor']
             and not setup['reactive_calibration'],

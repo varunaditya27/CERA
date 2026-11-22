@@ -21,6 +21,7 @@ class ExperimentRequest(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     seed: int = Field(ge=0, le=2147483647)
     repair: bool = False
+    stop_early: bool = True
     predictor: Literal['ridge', 'mixed'] = 'ridge'
     gemini: bool = False
     goal_id: str | None = Field(default=None, pattern='^[0-9a-f]{32}$')
@@ -32,6 +33,8 @@ class ExperimentRequest(BaseModel):
             raise ValueError('Goal identifier and fingerprint must be supplied together')
         if self.gemini and not self.repair:
             raise ValueError('Gemini requires repair mode')
+        if not self.stop_early and not self.repair:
+            raise ValueError('Turning off early stopping requires repair mode')
         return self
 
 
@@ -50,7 +53,8 @@ def create_experiment(dataset: Literal['amylase', 'ired', 'hydro-P06241', 'hydro
     if body.predictor == 'mixed' and dataset != 'amylase':
         raise HTTPException(status_code=422, detail='Mixed prediction is available only for Amylase development.')
     try:
-        return run_experiment(body.seed, body.repair, body.gemini, dataset, body.goal_id, body.goal_sha256, body.predictor)
+        return run_experiment(body.seed, body.repair, body.gemini, dataset, body.goal_id, body.goal_sha256, body.predictor,
+                              body.stop_early)
     except GoalChanged as error:
         raise HTTPException(status_code=409, detail='Saved goal is missing or has changed.') from error
     except AdvisorConfigurationError as error:
