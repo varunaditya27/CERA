@@ -11,7 +11,8 @@ PILOT_SOURCE_NAMES = ('amylase.py', 'amylase_representations.py', 'experiment.py
                       'repair_engine.py', 'repair_menu.py', 'repair_verification.py', 'repair_advisor.py',
                       'gemini_client.py', 'ired.py', 'ired_representations.py', 'sources.py', 'acquisition.py',
                       'local_search.py', 'flip2.py', 'hydro.py', 'hydro_representations.py',
-                      'disagreement_targets.py', 'registry.py', 'augmented_group.py', 'variant_vectors.py')
+                      'disagreement_targets.py', 'registry.py', 'augmented_group.py', 'variant_vectors.py',
+                      'gp_group.py', 'gp_vectors.py', 'biochemistry.py')
 
 
 def source_hashes(names):

@@ -22,7 +22,7 @@ class ExperimentRequest(BaseModel):
     seed: int = Field(ge=0, le=2147483647)
     repair: bool = False
     stop_early: bool = True
-    predictor: Literal['ridge', 'mixed', 'augmented'] = 'ridge'
+    predictor: Literal['ridge', 'mixed', 'augmented', 'gp'] = 'ridge'
     gemini: bool = False
     goal_id: str | None = Field(default=None, pattern='^[0-9a-f]{32}$')
     goal_sha256: str | None = Field(default=None, pattern='^[0-9a-f]{64}$')

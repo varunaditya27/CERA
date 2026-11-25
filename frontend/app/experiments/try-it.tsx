@@ -33,7 +33,7 @@ export function TryIt({ goals }: { goals: Goal[] | null }) {
   const router = useRouter();
   const [protein, setProtein] = useState<ProteinId>('amylase');
   const [seed, setSeed] = useState('13');
-  const [predictor, setPredictor] = useState<'ridge' | 'mixed' | 'augmented'>('augmented');
+  const [predictor, setPredictor] = useState<'ridge' | 'mixed' | 'augmented' | 'gp'>('gp');
   const [gemini, setGemini] = useState(false);
   const [goal, setGoal] = useState('default');
   const [steps, setSteps] = useState(idle);
@@ -182,7 +182,8 @@ export function TryIt({ goals }: { goals: Goal[] | null }) {
             onChange={(e) => setPredictor(e.target.value as typeof predictor)}
             disabled={busy}
           >
-            <option value="augmented">Language model (default)</option>
+            <option value="gp">Language model with honest uncertainty (default)</option>
+            <option value="augmented">Language model, earlier version</option>
             <option value="ridge">Five linear models</option>
             <option value="mixed" disabled={protein !== 'amylase'}>
               Linear and neural (Amylase only)

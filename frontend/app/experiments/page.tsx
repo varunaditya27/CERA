@@ -34,7 +34,11 @@ export default async function Experiments() {
                       {datasetName(run.dataset)}, start {run.seed}
                       {run.goal_id ? ', written goal' : ''}
                       {run.predictor === 'mixed' ? ', with neural networks' : ''}
-                      {run.predictor === 'augmented' ? ', language-model predictor' : ''}
+                      {run.predictor === 'gp'
+                        ? ', Gaussian process predictor'
+                        : run.predictor === 'augmented'
+                          ? ', language-model predictor'
+                          : ''}
                       {run.gemini ? ', Gemini fixes' : ''}
                     </span>
                     <span>

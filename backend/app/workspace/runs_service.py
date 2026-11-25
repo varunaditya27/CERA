@@ -28,7 +28,7 @@ def run_experiment(seed, repair, gemini=False, dataset='amylase', goal_id=None, 
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise RunBusy from error
-        if predictor not in ('ridge', 'mixed', 'augmented') or (predictor == 'mixed' and dataset != 'amylase'):
+        if predictor not in ('ridge', 'mixed', 'augmented', 'gp') or (predictor == 'mixed' and dataset != 'amylase'):
             raise ValueError('Unsupported predictor and dataset')
         hybrid_device = None
         if predictor == 'mixed':
@@ -57,8 +57,8 @@ def run_experiment(seed, repair, gemini=False, dataset='amylase', goal_id=None, 
                   reward_origin=origin,
                   repair=repair, repair_advisor=advisor, repair_model=model, dataset=dataset, hybrid_device=hybrid_device,
                   stop_on_failed_repairs=stop_early,
-                  augmented=predictor == 'augmented',
-                  adaptive_weights=predictor == 'augmented' and repair and stop_early and not gemini)
+                  augmented=predictor in ('augmented', 'gp'), gp=predictor == 'gp',
+                  adaptive_weights=predictor in ('augmented', 'gp') and repair and stop_early and not gemini)
         events = [json.loads(line) for line in (directory / 'run.jsonl').read_text(encoding='utf-8').splitlines()]
         data, reference, loader = dataset_source(dataset)
         _, scores, train, data_hash, ref_hash = loader(data, reference, spec['hard_constraints']['max_mutations'])

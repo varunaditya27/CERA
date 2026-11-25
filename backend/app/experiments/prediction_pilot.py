@@ -15,8 +15,10 @@ from app.experiments.acquisition import acquisition_scores, choose_acquisition
 from app.predictors.calibration_policy import recent_calibration
 from app.experiments.local_search import propose_local
 from app.predictors.prediction_intervals import interval_radius
+from app.features.gp_vectors import load_gp_vectors
 from app.features.variant_vectors import cache_path, load_variant_vectors
 from app.predictors.augmented_group import fit_augmented_group
+from app.predictors.gp_group import fit_gp_group
 from app.predictors.hybrid_predictor import fit_hybrid_group, hybrid_configuration
 from app.predictors.predictor_group import fit_group, predict_group, predict_members
 from app.predictors.range_report import summarize_ranges
@@ -41,7 +43,7 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
               local_search=None, targeted_disagreement=False, direct_diversity=False, initial_pool='train',
               stop_on_failed_repairs=True, bypass_evidence_gate=False, disabled_repair_terms=(),
               universal_penalty=False, apply_last_rejected=False, rollback_monitor=False, reactive_calibration=False, hybrid_device=None,
-              augmented=False, adaptive_weights=False):
+              augmented=False, adaptive_weights=False, gp=False):
     if acquisition not in (None, 'ucb', 'ei') or (acquisition is not None and (reward_spec is not None or repair)):
         raise ValueError('Invalid acquisition configuration')
     if (local_search not in (None, 'genetic', 'adalead') or
@@ -85,6 +87,8 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
     if not isinstance(adaptive_weights, bool) or (adaptive_weights and not (
             augmented and repair and reward_spec is not None and repair_advisor is None)):
         raise ValueError('Adaptive weights need the augmented predictor, repair mode and no advisor')
+    if not isinstance(gp, bool) or (gp and not augmented):
+        raise ValueError('The Gaussian process predictor is a variant of the augmented predictor')
     if not isinstance(augmented, bool) or (augmented and (hybrid_device or local_search is not None)):
         raise ValueError('Augmented prediction cannot combine with the mixed predictor or local search')
     hybrid_config = hybrid_configuration(hybrid_device) if hybrid_device else None
@@ -94,7 +98,7 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
     data_path, reference_path, loader = dataset_source(dataset)
     if augmented:
         cache = cache_path(dataset)
-        vectors, cache_hash = load_variant_vectors(dataset)
+        vectors, cache_hash = load_gp_vectors(dataset) if gp else load_variant_vectors(dataset)
     elif dataset == 'amylase':
         cache, cache_hash = CACHE, CACHE_SHA256
         vectors = load_verified_representations()
@@ -145,7 +149,7 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
                              'apply_last_rejected': apply_last_rejected,
                              'rollback_monitor': rollback_monitor,
                              'reactive_calibration': reactive_calibration,
-                             'hybrid_device': hybrid_device, 'augmented': augmented, 'adaptive_weights': adaptive_weights,
+                             'hybrid_device': hybrid_device, 'augmented': augmented, 'gp': gp, 'adaptive_weights': adaptive_weights,
                              'hybrid_source_sha256': source_hashes(('hybrid_predictor.py',)) if hybrid_device else None,
                              'hybrid_configuration': hybrid_config,
                              'calibration_source_sha256': source_hashes(('calibration_policy.py',)) if reactive_calibration else None,
@@ -174,7 +178,8 @@ def run_pilot(output_dir, seed=1, role_seed=3, member_seed=4, reward_spec=None, 
                                                                 member_seeds, hybrid_device)
                 hybrid_fit_seconds = time.perf_counter() - hybrid_start
             elif augmented:
-                models, penalty, augmented_fit = fit_augmented_group(vectors, known, fitting, reserved, seed, member_seeds)
+                fit = fit_gp_group if gp else fit_augmented_group
+                models, penalty, augmented_fit = fit(vectors, known, fitting, reserved, seed, member_seeds)
             else:
                 models, penalty = fit_group(vectors, known, fitting, reserved, seed, member_seeds)
             calibration_predictions, _ = predict_group(models, vectors, reserved)

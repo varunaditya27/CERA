@@ -61,7 +61,11 @@ export default async function RunRecord({ params }: { params: Promise<{ id: stri
         <p className="eyebrow">
           {datasetName(summary.dataset)}, starting sample {summary.seed}
           {summary.predictor === 'mixed' ? ', with neural networks' : ''}
-          {summary.predictor === 'augmented' ? ', language-model predictor' : ''}
+          {summary.predictor === 'gp'
+            ? ', Gaussian process predictor'
+            : summary.predictor === 'augmented'
+              ? ', language-model predictor'
+              : ''}
           {summary.gemini ? ', Gemini fixes' : ''}
         </p>
         <h1>

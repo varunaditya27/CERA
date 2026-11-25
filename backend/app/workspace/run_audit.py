@@ -14,9 +14,10 @@ def audit_run(run_id):
     data, reference, loader = dataset_source(dataset)
     events = [json.loads(line) for line in (runs_service.RUNS / run_id / 'run.jsonl').read_text(encoding='utf-8').splitlines()]
     sequences, scores, train, _, _ = loader(data, reference, events[0]['max_mutations'])
-    if review['summary'].get('predictor') == 'augmented':
+    if review['summary'].get('predictor') in ('augmented', 'gp'):
+        from app.features.gp_vectors import load_gp_vectors
         from app.features.variant_vectors import load_variant_vectors
-        vectors, cache_hash = load_variant_vectors(dataset)
+        vectors, cache_hash = (load_gp_vectors if review['summary']['predictor'] == 'gp' else load_variant_vectors)(dataset)
     elif dataset == 'amylase':
         from app.features import amylase_representations
         vectors, cache_hash = amylase_representations.load_verified_representations(), amylase_representations.CACHE_SHA256
