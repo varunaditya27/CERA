@@ -4,7 +4,17 @@ import { chromium } from 'playwright-core';
 import axe from 'axe-core';
 
 const base = process.env.CERA_WEB_URL ?? 'http://127.0.0.1:3000';
-const routes = ['/', '/workflow', '/experiments', '/results', '/datasets', '/predict', '/goals', '/no-such-page'];
+const routes = [
+  '/',
+  '/workflow',
+  '/experiments',
+  '/results',
+  '/datasets',
+  '/datasets/ired',
+  '/predict',
+  '/goals',
+  '/no-such-page',
+];
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 375, height: 800 } };
 const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
@@ -18,7 +28,11 @@ for (const [label, viewport] of Object.entries(sizes)) {
     await page.evaluate(axe.source);
     const { violations } = await page.evaluate((runOnly) => axe.run(document, { runOnly }), tags);
     failures += violations.length;
-    console.log(label, route, violations.length ? violations.map((v) => `${v.id} x${v.nodes.length}`).join(', ') : 'ok');
+    console.log(
+      label,
+      route,
+      violations.length ? violations.map((v) => `${v.id} x${v.nodes.length}`).join(', ') : 'ok',
+    );
   }
 }
 
@@ -30,7 +44,10 @@ for (let i = 0; i < 20; i++) {
     const el = document.activeElement;
     const style = getComputedStyle(el);
     const interactive = el.matches('a, button, input, select, textarea, summary');
-    return { name: (el.innerText || el.id || el.tagName).trim().slice(0, 30), hidden: interactive && style.outlineStyle === 'none' };
+    return {
+      name: (el.innerText || el.id || el.tagName).trim().slice(0, 30),
+      hidden: interactive && style.outlineStyle === 'none',
+    };
   });
   if (stop.hidden) {
     failures += 1;

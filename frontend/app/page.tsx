@@ -1,16 +1,19 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Download, Eye } from 'lucide-react';
 import { CountUp, Reveal, SplitHeading } from '../components/motion';
 import { BarPairs } from '../components/bar-pairs';
 import { ScrollCam } from '../components/scroll-cam';
 import { newPredictor } from '../lib/findings';
 import { getGoals } from '../lib/goals';
+import { getDatasets } from '../lib/datasets';
+import { datasetLinks } from '../lib/dataset-links';
 import { TryIt } from './experiments/try-it';
 
 const process = ['Pick a protein', 'Run three searches', 'Read the result'];
 
 export default async function Home() {
-  const goals = await getGoals();
+  const [goals, datasets] = await Promise.all([getGoals(), getDatasets()]);
+  const rows = (id: string) => datasets?.find((d) => d.id === id)?.variants;
   const { search } = newPredictor;
   return (
     <>
@@ -119,6 +122,44 @@ export default async function Home() {
             <Link data-reveal className="text-link" href="/results">
               All findings <ArrowRight size={16} aria-hidden="true" />
             </Link>
+          </Reveal>
+        </section>
+
+        <section id="data" className="home-block" aria-labelledby="data-heading">
+          <Reveal>
+            <h2 data-reveal id="data-heading">
+              The measured data.
+            </h2>
+            <p data-reveal className="small">
+              Every result replays these public measurements.
+            </p>
+            <ul data-reveal className="data-list">
+              {datasetLinks.map((d) => (
+                <li key={d.id}>
+                  <div>
+                    <strong>{d.name}</strong>
+                    <span className="small">
+                      {rows(d.id) ? `${rows(d.id)?.toLocaleString('en')} variants · ` : ''}
+                      {d.license}
+                    </span>
+                  </div>
+                  <a className="text-link" href={d.original} rel="noreferrer" target="_blank">
+                    {d.originalLabel}
+                  </a>
+                  <Link className="text-link" href={`/datasets/${d.id}`} aria-label={`View ${d.name}`}>
+                    <Eye size={16} aria-hidden="true" /> View
+                  </Link>
+                  <a
+                    className="text-link"
+                    href={`/datasets/${d.id}/download`}
+                    download
+                    aria-label={`Download ${d.name} as CSV`}
+                  >
+                    <Download size={16} aria-hidden="true" /> CSV
+                  </a>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </section>
       </div>

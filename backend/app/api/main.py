@@ -5,7 +5,8 @@ from pathlib import Path
 
 # This machine's Triton cannot compile its CUDA helper, so torch must not JIT; set before torch is imported anywhere.
 os.environ.setdefault('TORCH_DISABLE_NATIVE_JIT', '1')
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from app.api.results import router as results_router
@@ -55,3 +56,24 @@ def datasets():
                 count = sum(1 for _ in csv.reader(file)) - 1
         result.append(Dataset(id=identifier, name=name, source=source, purpose=purpose, shift=shift, split=split, note=note, variants=count, available=count is not None))
     return result
+
+PREVIEW_ROWS = 25
+FILES = {identifier: ROOT / relative for identifier, *_, relative in CATALOG}
+
+def data_file(identifier):
+    path = FILES.get(identifier)
+    if path is None or not path.is_file():
+        raise HTTPException(404, 'Unknown or missing dataset')
+    return path
+
+@app.get('/api/datasets/{identifier}/preview')
+def dataset_preview(identifier: str, rows: int = PREVIEW_ROWS):
+    with data_file(identifier).open(newline='', encoding='utf-8') as file:
+        reader = csv.reader(file)
+        header = next(reader)
+        return {'columns': header, 'rows': [row for _, row in zip(range(max(1, min(rows, 100))), reader)]}
+
+@app.get('/api/datasets/{identifier}/download')
+def dataset_download(identifier: str):
+    path = data_file(identifier)
+    return FileResponse(path, media_type='text/csv', filename=f'cera_{identifier}_{path.name}')

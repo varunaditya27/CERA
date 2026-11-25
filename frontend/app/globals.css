@@ -1942,3 +1942,41 @@ select {
 .home-block h2 {
   margin-bottom: var(--space-2);
 }
+
+/* Data list on the landing page and the data viewer */
+.data-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  max-width: none;
+}
+.data-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) auto auto;
+  gap: var(--space-4);
+  align-items: center;
+  max-width: none;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.data-list li > div {
+  display: grid;
+}
+.data-preview {
+  max-height: 70vh;
+  overflow: auto;
+}
+.data-preview td {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+@media (max-width: 760px) {
+  .data-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .data-list li > div {
+    grid-column: 1 / -1;
+  }
+}
