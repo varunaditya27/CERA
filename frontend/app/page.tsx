@@ -85,7 +85,9 @@ export default async function Home() {
               <span style={{ flexGrow: search.lower }} className="is-down" />
             </div>
             <p data-reveal className="small">
-              {search.starts} matched searches, five proteins.
+              {search.starts} matched searches against a traditional ridge search, five proteins. Against the
+              previous version: {newPredictor.searchVsPrevious.higher} higher,{' '}
+              {newPredictor.searchVsPrevious.tied} equal, {newPredictor.searchVsPrevious.lower} lower.
             </p>
           </Reveal>
         </section>
