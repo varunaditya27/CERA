@@ -34,6 +34,11 @@ Terms are grouped by topic. Where a definition rests on an outside source, the l
 - **Rank correlation (Spearman).** How well a predictor orders variants, from -1 to 1; 1 is a perfect ordering. Ranking matters more than exact values because the search picks the top variants.
 - **Adaptive prediction range.** A range whose width is multiplied after each batch by `exp(rate x (miss share - 0.1))`, widening when too many measured scores fall outside it. After [Gibbs and Candes 2021](https://arxiv.org/abs/2106.00170).
 - **Evidence-driven repair.** Repair that switches between reward weight settings using the lift (mean measured score of a batch relative to what was already known) each setting's batches produced. It chooses with UCB1, which favours the option with the best average plus a bonus for being tried less.
+- **Gaussian process.** A prediction model that gives, for every candidate, a best guess and an honest uncertainty. The uncertainty is small near variants that were measured and large far from them. CERA's newest predictor is one, with the zero-shot score as its starting guess. [Rasmussen and Williams, *Gaussian Processes for Machine Learning*](https://gaussianprocess.org/gpml/)
+- **Kernel.** The rule a Gaussian process uses to decide how alike two variants are, so that a measurement of one informs the guess for the other. CERA adds five: two on the changed-position embedding, one on the whole-sequence embedding, one on which residues changed, and one on chemistry features.
+- **Marginal likelihood.** How probable the measured scores are under a given Gaussian process. The process picks its kernel weights and noise level by maximising it, so no separate tuning data is needed.
+- **Biochemistry features.** For each changed residue: the change in water-loving versus water-avoiding character (hydropathy), in size (mass) and in charge, a standard residue-similarity score (BLOSUM62), flags such as "became proline", and the same numbers weighted by how conserved the position is, summed over the changes of a variant.
+- **Conserved position.** A position where the language model is confident of one residue, so changes there tend to hurt.
 - **Prediction range.** An interval around a prediction that should contain the measured score most of the time.
 - **Coverage.** The fraction of measured scores that fall inside their prediction ranges. A 90% range that covers 90% of scores is well calibrated.
 - **Calibration.** Setting the width of the ranges using measured examples held back for that purpose.
@@ -50,7 +55,8 @@ Terms are grouped by topic. Where a definition rests on an outside source, the l
 - **Acquisition rule.** The rule that turns predictions into choices. Examples here: mean plus spread (a form of upper confidence bound, UCB) and expected improvement (EI).
 - **Genetic and AdaLead-style search.** Evolution-inspired baselines adapted to choose among already measured variants. AdaLead is described in [Sinai et al.](https://arxiv.org/abs/2010.02141)
 - **Best observed score.** The highest measured fitness found so far; the main outcome measure.
-- **Regret.** The gap between the best score found and the best score available in the eligible pool.
+- **Regret.** The gap between the best score found and the best score available in the eligible pool. The simulator reports it scaled: (best available - best found) / (best available - median score), so 0 is perfect and 1 is no better than a typical variant.
+- **Top-1% recall.** The share of the best 1% of variants in the pool that a search measured.
 
 ## Reward, warnings and repair
 
