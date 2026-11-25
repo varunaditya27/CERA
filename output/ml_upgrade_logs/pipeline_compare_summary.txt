@@ -1,0 +1,10 @@
+mean best score / mean regret (lower regret is better)
+amylase        augmented_reward: 0.201/0.055  augmented_ucb: 0.197/0.078  gp_reward: 0.206/0.027  gp_ucb: 0.192/0.104  ridge_greedy: 0.183/0.149
+hydro-P01053   augmented_reward: 0.038/0.000  augmented_ucb: 0.038/0.000  gp_reward: 0.038/0.000  gp_ucb: 0.038/0.000  ridge_greedy: 0.038/0.000
+hydro-P06241   augmented_reward: -0.013/0.010  augmented_ucb: 0.010/0.000  gp_reward: 0.010/0.000  gp_ucb: 0.010/0.000  ridge_greedy: -0.256/0.117
+hydro-P0A9X9   augmented_reward: -1.573/0.456  augmented_ucb: -0.917/0.192  gp_reward: -1.234/0.320  gp_ucb: -0.565/0.050  ridge_greedy: -1.637/0.482
+ired           augmented_reward: 2.228/0.433  augmented_ucb: 2.353/0.412  gp_reward: 2.322/0.417  gp_ucb: 2.892/0.320  ridge_greedy: 1.762/0.513
+augmented_ucb vs augmented_reward: higher best in 17, equal 27, lower 6 of 50; regret change -0.055 (95% CI -0.105 to -0.009)
+gp_reward vs augmented_reward: higher best in 16, equal 29, lower 5 of 50; regret change -0.038 (95% CI -0.077 to -0.005)
+gp_ucb vs augmented_reward: higher best in 19, equal 23, lower 8 of 50; regret change -0.096 (95% CI -0.161 to -0.039)
+ridge_greedy vs augmented_reward: higher best in 7, equal 18, lower 25 of 50; regret change +0.061 (95% CI +0.033 to +0.093)

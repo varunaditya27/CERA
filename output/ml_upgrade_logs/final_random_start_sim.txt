@@ -1,0 +1,15 @@
+final regret (lower is better) / top-1% recall after 100 measurements
+amylase        random: 0.170/0.03  zeroshot: 0.000/0.03  onehot: 0.133/0.12  esm_rf: 0.137/0.12  aug_ucb: 0.071/0.10  gp_greedy: 0.078/0.07  gp_ucb: 0.071/0.08  gp_ei: 0.077/0.09
+ired           random: 0.443/0.02  zeroshot: 0.492/0.02  onehot: 0.439/0.04  esm_rf: 0.422/0.03  aug_ucb: 0.405/0.07  gp_greedy: 0.338/0.09  gp_ucb: 0.343/0.09  gp_ei: 0.438/0.04
+hydro-P06241   random: 0.177/0.01  zeroshot: 0.032/0.14  onehot: 0.007/0.30  esm_rf: 0.024/0.32  aug_ucb: 0.023/0.36  gp_greedy: 0.020/0.38  gp_ucb: 0.009/0.40  gp_ei: 0.017/0.39
+hydro-P01053   random: 0.142/0.02  zeroshot: 0.000/0.50  onehot: 0.089/0.42  esm_rf: 0.000/0.70  aug_ucb: 0.000/0.77  gp_greedy: 0.000/0.84  gp_ucb: 0.000/0.84  gp_ei: 0.000/0.77
+hydro-P0A9X9   random: 0.599/0.01  zeroshot: 0.000/0.18  onehot: 0.500/0.17  esm_rf: 0.493/0.17  aug_ucb: 0.328/0.20  gp_greedy: 0.191/0.26  gp_ucb: 0.025/0.28  gp_ei: 0.000/0.22
+gfp            random: 0.271/0.02  zeroshot: 0.341/0.00  onehot: 0.270/0.02  esm_rf: 0.186/0.04  aug_ucb: 0.250/0.04  gp_greedy: 0.245/0.03  gp_ucb: 0.244/0.04  gp_ei: 0.205/0.04
+random minus aug_ucb: mean regret +0.121 (95% CI +0.093 to +0.149); better 21, tied 3, worse 96 of 120
+zeroshot minus aug_ucb: mean regret -0.035 (95% CI -0.070 to -0.004); better 30, tied 45, worse 45 of 120
+onehot minus aug_ucb: mean regret +0.060 (95% CI +0.034 to +0.089); better 31, tied 37, worse 52 of 120
+esm_rf minus aug_ucb: mean regret +0.031 (95% CI +0.008 to +0.055); better 28, tied 41, worse 51 of 120
+gp_greedy minus aug_ucb: mean regret -0.034 (95% CI -0.064 to -0.008); better 30, tied 62, worse 28 of 120
+gp_ucb minus aug_ucb: mean regret -0.064 (95% CI -0.097 to -0.034); better 47, tied 50, worse 23 of 120
+gp_ei minus aug_ucb: mean regret -0.057 (95% CI -0.091 to -0.025); better 44, tied 49, worse 27 of 120
+mean           random: 0.300/0.02  zeroshot: 0.144/0.14  onehot: 0.240/0.18  esm_rf: 0.210/0.23  aug_ucb: 0.179/0.26  gp_greedy: 0.145/0.28  gp_ucb: 0.115/0.29  gp_ei: 0.123/0.25
