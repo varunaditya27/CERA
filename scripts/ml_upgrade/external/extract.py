@@ -4,7 +4,7 @@ Each assay is subsampled to at most CAP variants (seed 0), then gets the 650M la
 changed-position and whole-sequence embeddings, and the reference's per-position profile. Scores are saved next
 to the features only so the evaluation can read them in one file; nothing here uses them.
 Output: ~/data/proteingym_v1.3/features/<assay>.npz (existing files are skipped).
-Usage: python -m scripts.ml_upgrade.external.extract [assay,...]
+Usage: python -m scripts.ml_upgrade.external.extract [assay,...] [cap]
 """
 import gc
 import json
@@ -36,7 +36,7 @@ def profile(reference):
     return torch.log_softmax(logits, -1)[1:-1][:, cols].cpu().numpy()  # model freed on return; caller empties the cache
 
 
-def main(names):
+def main(names, cap=CAP):
     FEATURES.mkdir(exist_ok=True)
     data = pd.read_pickle(DMS)
     for name in names:
@@ -45,7 +45,7 @@ def main(names):
             continue
         start = time.time()
         g = data[data.DMS_id == name]
-        g = g.iloc[np.random.default_rng(0).permutation(len(g))[:CAP]]
+        g = g.iloc[np.random.default_rng(0).permutation(len(g))[:cap]]
         reference, sequences = g.target_seq.iloc[0], g.mutated_sequence.tolist()
         f = extract(MODEL, reference, sequences)
         gc.collect()
@@ -62,4 +62,5 @@ def main(names):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1].split(',') if len(sys.argv) > 1 else json.load(ASSAYS.open())['assays'])
+    main(sys.argv[1].split(',') if len(sys.argv) > 1 else json.load(ASSAYS.open())['assays'],
+         int(sys.argv[2]) if len(sys.argv) > 2 else CAP)

@@ -33,7 +33,7 @@ def main(n, seed=SEED, out=OUT, exclude=()):
         shared = max(len(kmers(reference) & d) / max(1, len(d)) for d in dev)
         if len(g) >= MIN_VARIANTS and len(reference) <= MAX_LENGTH and shared < 0.05 and not dms_id.startswith('GFP_') and dms_id not in exclude:
             rows.append(dms_id)
-    chosen = sorted(np.random.default_rng(seed).choice(rows, n, replace=False).tolist())
+    chosen = sorted(np.random.default_rng(seed).choice(rows, min(n, len(rows)), replace=False).tolist())
     with out.open('x') as f:
         json.dump({'seed': seed, 'eligible': len(rows), 'assays': chosen}, f, indent=1)
     print(len(rows), 'eligible;', n, 'chosen:', *chosen, sep='\n')
