@@ -1,0 +1,75 @@
+"""Held-out accuracy of every predictor on the development proteins and on the untouched test assays.
+
+Per protein, per label count N and per seed: fit on N random labelled variants, predict up to TEST others.
+Metrics: Spearman rank correlation, and recall@10% (share of the truly best 10% that the predictor puts in its own
+top 10%). Averaged over seeds per protein; the summary averages proteins and gives a 95% bootstrap interval over
+proteins. A new idea is one more entry in PREDICTORS.
+Usage: python -m scripts.ml_upgrade.external.evaluate <new result .json> [dev|test|dev,test]
+"""
+import json
+import sys
+
+import numpy as np
+from scipy.stats import spearmanr
+
+from app.features.biochemistry import DIM as BIO
+from app.predictors.augmented_group import fit_augmented_group
+from app.predictors.gp_group import fit_gp_group
+from scripts.ml_upgrade.eval_predictors import ridge
+from scripts.ml_upgrade.external.extract import FEATURES
+from scripts.ml_upgrade.external.select_assays import OUT as ASSAYS
+from scripts.ml_upgrade.search_sim.sim import D, pool
+from scripts.predictor.datasets import NAMES
+
+SIZES, SEEDS, TEST = (24, 96, 192), range(5), 4000
+
+
+def recall(pred, y, share=0.1):
+    k = max(1, int(len(y) * share))
+    return len(set(np.argsort(-pred)[:k]) & set(np.argsort(-y)[:k])) / k
+
+
+def predict_all(vec, zs, y, tr, te):
+    rows = {str(i): vec[i] for i in range(len(vec))}
+    old = np.hstack([vec[:, :1 + 2 * D], vec[:, 1 + 2 * D + BIO:]])
+    bio = np.c_[vec[:, 1 + 2 * D:1 + 2 * D + BIO], zs]
+    scores, ids = {str(i): y[i] for i in tr}, [str(i) for i in tr]
+    members, *_ = fit_augmented_group({i: old[int(i)] for i in ids}, scores, ids, [], 0, [1, 2, 3, 4, 5])
+    gp, *_ = fit_gp_group(rows, scores, ids, [], 0, [1, 2, 3, 4, 5])
+    return {'zero_shot': zs[te],
+            'mean_embedding_ridge': ridge(vec[:, 1 + D:1 + 2 * D], y[tr], tr, te),
+            'augmented': np.mean([m.predict(old[te]) for m in members], 0),
+            'biochemistry_ridge': ridge(bio, y[tr], tr, te),
+            'gaussian_process': gp[2].predict(vec[te])}
+
+
+def proteins(which):
+    if 'dev' in which:
+        for name in NAMES:
+            vec, zs, y = pool(name)
+            yield name, vec, zs, y
+    if 'test' in which:
+        for name in json.load(ASSAYS.open())['assays']:
+            with np.load(FEATURES / f'{name}.npz') as f:
+                yield name, f['vec'], f['zero_shot'], f['y']
+
+
+def main(out, which):
+    results = {}
+    for name, vec, zs, y in proteins(which):
+        cell = {}
+        for n in SIZES:
+            runs = []
+            for seed in SEEDS:
+                o = np.random.default_rng(seed).permutation(len(y))
+                tr, te = o[:n], o[n:n + TEST]
+                runs.append({k: (spearmanr(p, y[te]).statistic, recall(p, y[te])) for k, p in predict_all(vec, zs, y, tr, te).items()})
+            cell[n] = {k: np.nanmean([r[k] for r in runs], 0).tolist() for k in runs[0]}
+        results[name] = cell
+        print(name, {n: {k: round(v[0], 2) for k, v in c.items()} for n, c in cell.items()}, flush=True)
+    with open(out, 'x') as f:
+        json.dump(results, f)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2].split(',') if len(sys.argv) > 2 else ['dev', 'test'])
