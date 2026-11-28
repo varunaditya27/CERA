@@ -32,7 +32,7 @@ Feature extraction skips finished assays and redoes any file that fails to load.
 .venv/bin/python -m scripts.ml_upgrade.external.extract "$(.venv/bin/python -c "import json;print(','.join(json.load(open('scripts/ml_upgrade/external/pretrain_assays.json'))['assays']))")" 2000
 ```
 
-Count what is done: `ls ~/data/proteingym_v1.3/features | wc -l`. The full set is 41 (test and one early trial), plus 20 dev2, plus 114 pretrain, so 175 files.
+Count what is done: `ls ~/data/proteingym_v1.3/features | wc -l`. The full set is 40 test, 20 dev2 and 114 pretrain, so 174 files.
 
 Evaluation appends each finished protein to `<result>.partial` and resumes from it:
 
@@ -70,4 +70,4 @@ The harness reproduces the documented 0.56 at 96 labels on the six CERA proteins
 
 ## Limits
 
-Retrospective replays of public data. Large assays are scored on a sample of at most 5000 variants. About a third of the test proteins are stability assays from one laboratory. The three zero-label priors are not yet compared against ProteinGym's published baselines.
+Retrospective replays of public data. Large assays are scored on a sample of at most 5000 variants. About a third of the test proteins are stability assays from one laboratory. Results are not yet compared against ProteinGym's published baselines.
