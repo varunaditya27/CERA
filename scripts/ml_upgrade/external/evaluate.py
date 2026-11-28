@@ -4,7 +4,7 @@ Per protein, per label count N and per seed: fit on N random labelled variants, 
 Metrics: Spearman rank correlation, and recall@10% (share of the truly best 10% that the predictor puts in its own
 top 10%). Averaged over seeds per protein; the summary averages proteins and gives a 95% bootstrap interval over
 proteins. A new idea is one more entry in PREDICTORS.
-Usage: python -m scripts.ml_upgrade.external.evaluate <new result .json> [dev|test|dev,test]
+Usage: python -m scripts.ml_upgrade.external.evaluate <new result .json> [dev|dev2|test, comma separated]
 """
 import json
 import sys
@@ -29,7 +29,7 @@ def recall(pred, y, share=0.1):
     return len(set(np.argsort(-pred)[:k]) & set(np.argsort(-y)[:k])) / k
 
 
-def predict_all(vec, zs, y, tr, te):
+def predict_all(name, vec, zs, y, tr, te):
     rows = {str(i): vec[i] for i in range(len(vec))}
     old = np.hstack([vec[:, :1 + 2 * D], vec[:, 1 + 2 * D + BIO:]])
     bio = np.c_[vec[:, 1 + 2 * D:1 + 2 * D + BIO], zs]
@@ -48,13 +48,15 @@ def proteins(which):
         for name in NAMES:
             vec, zs, y = pool(name)
             yield name, vec, zs, y
-    if 'test' in which:
-        for name in json.load(ASSAYS.open())['assays']:
+    for group, file in (('test', ASSAYS), ('dev2', ASSAYS.with_name('dev2_assays.json'))):
+        if group not in which:
+            continue
+        for name in json.load(file.open())['assays']:
             with np.load(FEATURES / f'{name}.npz') as f:
                 yield name, f['vec'], f['zero_shot'], f['y']
 
 
-def main(out, which):
+def main(out, which, predict=predict_all):
     results = {}
     for name, vec, zs, y in proteins(which):
         cell = {}
@@ -63,7 +65,7 @@ def main(out, which):
             for seed in SEEDS:
                 o = np.random.default_rng(seed).permutation(len(y))
                 tr, te = o[:n], o[n:n + TEST]
-                runs.append({k: (spearmanr(p, y[te]).statistic, recall(p, y[te])) for k, p in predict_all(vec, zs, y, tr, te).items()})
+                runs.append({k: (spearmanr(p, y[te]).statistic, recall(p, y[te])) for k, p in predict(name, vec, zs, y, tr, te).items()})
             cell[n] = {k: np.nanmean([r[k] for r in runs], 0).tolist() for k in runs[0]}
         results[name] = cell
         print(name, {n: {k: round(v[0], 2) for k, v in c.items()} for n, c in cell.items()}, flush=True)
