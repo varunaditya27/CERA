@@ -4,6 +4,7 @@ Eligible: at least 1000 variants, reference at most 1000 residues (the language 
 not GFP, and no shared sequence with a development protein. A draw with a fixed seed picks N assays and writes
 them to test_assays.json. The file must not already exist.
 Usage: python -m scripts.ml_upgrade.external.select_assays [N]
+A second, disjoint set for tuning ideas: python -m scripts.ml_upgrade.external.select_dev2
 """
 import json
 import sys
@@ -23,18 +24,18 @@ def kmers(sequence):
     return {sequence[i:i + K] for i in range(len(sequence) - K + 1)}
 
 
-def main(n):
+def main(n, seed=SEED, out=OUT, exclude=()):
     data = pd.read_pickle(DMS)
     dev = [kmers(load(name)[0]) for name in NAMES]
     rows = []
     for dms_id, g in data.groupby('DMS_id', sort=True):
         reference = g.target_seq.iloc[0]
         shared = max(len(kmers(reference) & d) / max(1, len(d)) for d in dev)
-        if len(g) >= MIN_VARIANTS and len(reference) <= MAX_LENGTH and shared < 0.05 and not dms_id.startswith('GFP_'):
+        if len(g) >= MIN_VARIANTS and len(reference) <= MAX_LENGTH and shared < 0.05 and not dms_id.startswith('GFP_') and dms_id not in exclude:
             rows.append(dms_id)
-    chosen = sorted(np.random.default_rng(SEED).choice(rows, n, replace=False).tolist())
-    with OUT.open('x') as f:
-        json.dump({'seed': SEED, 'eligible': len(rows), 'assays': chosen}, f, indent=1)
+    chosen = sorted(np.random.default_rng(seed).choice(rows, n, replace=False).tolist())
+    with out.open('x') as f:
+        json.dump({'seed': seed, 'eligible': len(rows), 'assays': chosen}, f, indent=1)
     print(len(rows), 'eligible;', n, 'chosen:', *chosen, sep='\n')
 
 
