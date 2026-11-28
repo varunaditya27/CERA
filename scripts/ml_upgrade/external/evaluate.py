@@ -4,9 +4,12 @@ Per protein, per label count N and per seed: fit on N random labelled variants, 
 Metrics: Spearman rank correlation, and recall@10% (share of the truly best 10% that the predictor puts in its own
 top 10%). Averaged over seeds per protein; the summary averages proteins and gives a 95% bootstrap interval over
 proteins. A new idea is one more entry in PREDICTORS.
+Resumable: finished proteins are appended to <result>.partial as they complete; rerunning the same command skips
+them, and the final file is written (and the partial file removed) only when every protein is done.
 Usage: python -m scripts.ml_upgrade.external.evaluate <new result .json> [dev|dev2|test, comma separated]
 """
 import json
+import os
 import sys
 
 import numpy as np
@@ -57,8 +60,15 @@ def proteins(which):
 
 
 def main(out, which, predict=predict_all):
+    partial = f'{out}.partial'
+    if os.path.exists(out):
+        raise FileExistsError(out)
     results = {}
+    if os.path.exists(partial):
+        results = {k: v for line in open(partial) for k, v in json.loads(line).items()}
     for name, vec, zs, y in proteins(which):
+        if name in results:
+            continue
         cell = {}
         for n in SIZES:
             runs = []
@@ -68,9 +78,12 @@ def main(out, which, predict=predict_all):
                 runs.append({k: (spearmanr(p, y[te]).statistic, recall(p, y[te])) for k, p in predict(name, vec, zs, y, tr, te).items()})
             cell[n] = {k: np.nanmean([r[k] for r in runs], 0).tolist() for k in runs[0]}
         results[name] = cell
+        with open(partial, 'a') as f:
+            f.write(json.dumps({name: cell}) + '\n')
         print(name, {n: {k: round(v[0], 2) for k, v in c.items()} for n, c in cell.items()}, flush=True)
     with open(out, 'x') as f:
         json.dump(results, f)
+    os.remove(partial)
 
 
 if __name__ == '__main__':
