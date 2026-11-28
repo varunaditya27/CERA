@@ -1,0 +1,14 @@
+gp_ucb vs aug_ucb    regret         gain +0.065 (95% CI +0.036 to +0.095); better 48, tied 51, worse 21 of 120
+gp_ucb vs aug_ucb    top-1% recall  gain +0.032 (95% CI +0.021 to +0.044); better 80, tied 10, worse 30 of 120
+gp_ucb vs esm_rf     regret         gain +0.096 (95% CI +0.061 to +0.134); better 58, tied 39, worse 23 of 120
+gp_ucb vs esm_rf     top-1% recall  gain +0.059 (95% CI +0.044 to +0.074); better 88, tied 7, worse 25 of 120
+gp_ucb vs gp_ei      regret         gain +0.017 (95% CI -0.003 to +0.035); better 32, tied 75, worse 13 of 120
+gp_ucb vs gp_ei      top-1% recall  gain +0.035 (95% CI +0.025 to +0.046); better 77, tied 18, worse 25 of 120
+gp_ucb vs gp_greedy  regret         gain +0.025 (95% CI +0.003 to +0.048); better 32, tied 67, worse 21 of 120
+gp_ucb vs gp_greedy  top-1% recall  gain +0.008 (95% CI -0.001 to +0.016); better 56, tied 25, worse 39 of 120
+gp_ucb vs onehot     regret         gain +0.125 (95% CI +0.089 to +0.163); better 65, tied 38, worse 17 of 120
+gp_ucb vs onehot     top-1% recall  gain +0.110 (95% CI +0.079 to +0.143); better 87, tied 10, worse 23 of 120
+gp_ucb vs random     regret         gain +0.186 (95% CI +0.150 to +0.223); better 107, tied 2, worse 11 of 120
+gp_ucb vs random     top-1% recall  gain +0.270 (95% CI +0.221 to +0.320); better 102, tied 14, worse 4 of 120
+gp_ucb vs zeroshot   regret         gain +0.029 (95% CI +0.006 to +0.053); better 50, tied 55, worse 15 of 120
+gp_ucb vs zeroshot   top-1% recall  gain +0.143 (95% CI +0.121 to +0.164); better 108, tied 9, worse 3 of 120
