@@ -1,0 +1,38 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:09, 56.91it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1778.72it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:11, 44.05it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1406.51it/s]
+AACC1_PSEAI_Dandage_2018 1801 177 41s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:10, 48.13it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1496.80it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:09, 56.39it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1752.84it/s]
+ACE2_HUMAN_Chan_2020 2223 805 195s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 58.29it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1777.08it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 61.59it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1919.06it/s]
+BLAT_ECOLX_Stiffler_2015 4996 286 201s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:11, 47.06it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1375.84it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 63.14it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1946.53it/s]
+CATR_CHLRE_Tsuboyama_2023_2AMI 1903 72 47s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:09, 57.92it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1787.72it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 64.79it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2037.87it/s]
+DNJA1_HUMAN_Tsuboyama_2023_2LO1 2264 65 48s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 64.18it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1964.05it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 61.38it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1914.51it/s]
+ENVZ_ECOLI_Ghose_2023 1121 60 28s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:09, 57.08it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1718.43it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:06, 76.11it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2454.20it/s]
+ENV_HV1BR_Haddox_2016 5000 861 851s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:06, 76.89it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2450.38it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:06, 75.04it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2404.05it/s]
+F7YBW8_MESOW_Ding_2023 5000 93 102s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:07, 74.71it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2380.70it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:06, 76.64it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2427.85it/s]
+I6TAH8_I68A0_Doud_2015 5000 498 468s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 64.02it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1981.27it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:07, 74.42it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2397.29it/s]
+IF1_ECOLI_Kelsic_2016 1367 72 22s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:06, 77.30it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2405.86it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:06, 75.37it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2383.19it/s]
+LGK_LIPST_Klesmith_2015 5000 439 429s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:07, 74.19it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 2399.21it/s]
+/usr/lib64/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-18433-oet69out'}
+  warnings.warn(
