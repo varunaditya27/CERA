@@ -1,0 +1,2 @@
+PYTHONPATH=backend:. TORCH_DISABLE_NATIVE_JIT=1 python3 -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+npm run start -- --hostname 127.0.0.1
