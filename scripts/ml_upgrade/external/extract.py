@@ -6,6 +6,7 @@ to the features only so the evaluation can read them in one file; nothing here u
 Output: ~/data/proteingym_v1.3/features/<assay>.npz (existing files are skipped).
 Usage: python -m scripts.ml_upgrade.external.extract [assay,...]
 """
+import gc
 import json
 import sys
 import time
@@ -32,7 +33,7 @@ def profile(reference):
     ids = tok(reference, return_tensors='pt')['input_ids'].cuda()
     with torch.no_grad():
         logits = model(input_ids=ids).logits[0].float()
-    return torch.log_softmax(logits, -1)[1:-1][:, cols].cpu().numpy()
+    return torch.log_softmax(logits, -1)[1:-1][:, cols].cpu().numpy()  # model freed on return; caller empties the cache
 
 
 def main(names):
@@ -47,6 +48,8 @@ def main(names):
         g = g.iloc[np.random.default_rng(0).permutation(len(g))[:CAP]]
         reference, sequences = g.target_seq.iloc[0], g.mutated_sequence.tolist()
         f = extract(MODEL, reference, sequences)
+        gc.collect()
+        torch.cuda.empty_cache()
         logp = profile(reference)
         bio = biochemistry.build(logp, reference, sequences).astype(np.float32)
         old = np.asarray(build_vectors(reference, sequences, f['zero_shot'], f['site'], f['mean']), dtype=np.float32)
@@ -54,6 +57,7 @@ def main(names):
         vec = np.hstack([old[:, :cut], bio, old[:, cut:]])
         np.savez(path, vec=vec, zero_shot=f['zero_shot'], y=g.DMS_score.to_numpy(np.float32))
         print(name, len(sequences), len(reference), f'{time.time() - start:.0f}s', flush=True)
+        gc.collect()
         torch.cuda.empty_cache()
 
 
