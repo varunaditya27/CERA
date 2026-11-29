@@ -46,8 +46,8 @@ function Plane({ points, sel, onSelect, show }: { points: Point[]; sel: string |
   );
 }
 
-export default function Explorer({ project, points, sel, onSelect, mode, setMode, hot }: {
-  project: Project; points: Point[]; sel: string | null; onSelect: (k: string | null) => void; mode: '2d' | '3d'; setMode: (m: '2d' | '3d') => void; hot: string | null;
+export default function Explorer({ project, points, sel, onSelect, mode, setMode, hot, onShow }: {
+  project: Project; points: Point[]; sel: string | null; onSelect: (k: string | null) => void; mode: '2d' | '3d'; setMode: (m: '2d' | '3d') => void; hot: string | null; onShow: (key: string) => void;
 }) {
   const [show, setShow] = useState<Show>({ measured: true, candidate: true, suggested: true });
   const [query, setQuery] = useState('');
@@ -88,7 +88,7 @@ export default function Explorer({ project, points, sel, onSelect, mode, setMode
         {query && matches.length === 0 && <p className="w-hint">No variant matches “{query}”.</p>}
         {point ? (
           <dl className="w-detail">
-            <div className="w-sec-head"><h3 className="w-key" style={{ minWidth: 0 }}>{point.key.replaceAll(':', ':​')}</h3><button className="w-btn quiet small" onClick={() => onSelect(null)}>Clear</button></div>
+            <div className="w-sec-head"><h3 className="w-key" style={{ minWidth: 0 }}>{point.key.replaceAll(':', ':​')}</h3><div className="w-actions">{pick && <button className="w-btn quiet small" onClick={() => onShow(point.key)}>Show in rounds</button>}<button className="w-btn quiet small" onClick={() => onSelect(null)}>Clear</button></div></div>
             <dt>Status</dt><dd>{STATE[point.state].l}</dd>
             {point.state === 'measured' ? (<><dt>Measured score</dt><dd>{fmt(point.value)}</dd></>) : (<><dt>Guess</dt><dd>{fmt(point.value)} (likely range {fmt(point.value - 1.645 * point.std)} to {fmt(point.value + 1.645 * point.std)}, before measurement noise)</dd></>)}
             {pick && (<><dt>In round {round!.n}</dt><dd>{pick.reason}. Likely range {fmt(pick.lower)} to {fmt(pick.upper)}.{measured ? ` Measured ${fmt(measured.score)}.` : ''}</dd></>)}

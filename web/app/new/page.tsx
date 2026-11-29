@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, API, type Goal } from '@/lib/api';
-import { Sheet } from '@/components/work/Icons';
+import { UploadSimple } from '@phosphor-icons/react';
+import SheetGrid, { badRows } from '@/components/work/SheetGrid';
 
 const AMINO = /^[ACDEFGHIKLMNPQRSTVWY]*$/;
 const MIN = 10;
@@ -58,15 +58,17 @@ export default function NewProject() {
   const allScored = info.rows > 0 && info.blank === 0;
   const seqBad = letters && !AMINO.test(letters);
   const problems: string[] = [];
-  if (csv && !info.columns) problems.push('The file needs two columns named "mutations" and "score".');
+  if (csv && !info.columns) problems.push('The table needs two columns named "mutations" and "score".');
   if (csv && info.columns && info.scored < MIN) problems.push(`At least ${MIN} rows need a score. This file has ${info.scored}.`);
   if (csv && info.columns && info.rows > 3000) problems.push('The file has more than 3,000 variants.');
   if (csv && !letters) problems.push('Add the starting sequence.');
   if (seqBad) problems.push('The sequence has letters that are not the 20 standard amino acids.');
   if (letters.length > 1000) problems.push('The sequence is longer than 1,000 letters.');
   if (allScored && simulate && start >= info.rows) problems.push('Start with fewer measured variants than the file has.');
-  if (goalOn && goalText.trim() && !goal) problems.push('Review the goal before creating the project, or clear it.');
+  if (goalOn && goalText.trim() && !goal) problems.push('Review the goal before adding the protein, or clear it.');
   if (allScored && !simulate) problems.push('Every row has a score. Turn on "Simulate a lab" or blank the scores you have not measured.');
+  const bad = badRows(csv, letters);
+  if (bad) problems.push(`${bad} ${bad === 1 ? 'row has' : 'rows have'} a problem. Fix the marked cells.`);
   const ready = !!csv && !!name.trim() && problems.length === 0;
 
   async function read(file: File | undefined) {
@@ -105,22 +107,22 @@ export default function NewProject() {
 
   return (
     <div className="w-enter" style={{ display: 'grid', gap: 'clamp(1.25rem, 2.5vw, 2rem)' }}>
-      <div><p className="w-crumb"><Link href="/app">Projects</Link> / New</p><h1>New project</h1><p className="w-sub" style={{ marginTop: '0.5rem', maxWidth: '60ch' }}>Your file stays on this computer. CERA looks for variants with higher scores, so the score must be a measure where more is better. Only goal text, if you review one, is sent to Google.</p></div>
+      <div><h1>Add protein</h1><p className="w-sub" style={{ marginTop: '0.5rem', maxWidth: '60ch' }}>Your file stays on this computer. CERA looks for variants with higher scores, so the score must be a measure where more is better. Only goal text, if you review one, is sent to Google.</p></div>
       {restored && <p className="w-note" role="status">Restored your unfinished draft. <button className="w-sort" onClick={() => { try { localStorage.removeItem(DRAFT); } catch { /* storage unavailable */ } setName(''); setSequence(''); setGoalText(''); setCsv(''); setFileName(''); setGoal(null); setRestored(false); }}>Start over</button></p>}
       <div className="w-new">
         <form className="w-form" onSubmit={submit} noValidate>
           <section className="w-fs" style={{ ['--i' as string]: 0 }}>
             <div className="w-fs-head"><span>1</span><h2>Name</h2></div>
-            <input className="w-input" aria-label="Project name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="For example: Amylase round 1" />
+            <input className="w-input" aria-label="Protein name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="For example: Amylase round 1" />
           </section>
 
           <section className="w-fs" style={{ ['--i' as string]: 1 }}>
-            <div className="w-fs-head"><span>2</span><h2>Variants file</h2></div>
-            <label className="w-drop" data-over={over} data-ok={!!csv && info.columns} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); read(e.dataTransfer.files[0]); }}>
+            <div className="w-fs-head"><span>2</span><h2>Variants</h2></div>
+            <SheetGrid value={csv} onChange={setCsv} sequence={letters} />
+            <label className="w-drop slim" data-over={over} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); read(e.dataTransfer.files[0]); }}>
               <input type="file" accept=".csv,text/csv,text/plain" aria-label="Variants file" onChange={(e) => read(e.target.files?.[0])} />
-              <Sheet />
-              <b>{fileName || 'Drop a CSV here, or choose one'}</b>
-              <span className="w-hint">{csv ? 'Choose another file to replace it.' : 'Columns: mutations and score. Up to 3,000 variants.'}</span>
+              <UploadSimple size={20} aria-hidden="true" />
+              <span>{fileName ? `Loaded ${fileName}. Choose another to replace it.` : 'Paste from a spreadsheet above, or drop a CSV file here.'}</span>
             </label>
             {csv && (
               <div className="w-chips" aria-live="polite">
@@ -164,7 +166,7 @@ export default function NewProject() {
 
           {problems.length > 0 && <ul className="w-err" role="alert" style={{ margin: 0, listStyle: 'none', display: 'grid' }}>{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
           {error && <p className="w-err" role="alert">{error}</p>}
-          <div className="w-actions"><button className="w-btn" disabled={!ready || busy}>{busy ? <><span className="spin" />Saving</> : 'Create project'}</button>{!csv && <span className="w-hint">Add a file to continue.</span>}</div>
+          <div className="w-actions"><button className="w-btn" disabled={!ready || busy}>{busy ? <><span className="spin" />Saving</> : 'Add protein'}</button>{!csv && <span className="w-hint">Add your variants to continue.</span>}</div>
         </form>
 
         <aside className="w-side-card" aria-label="File format">

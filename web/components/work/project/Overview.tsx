@@ -1,4 +1,5 @@
 import type { Project } from '@/lib/api';
+import StatusIcon from '@/components/StatusIcon';
 import { fmt } from '@/lib/format';
 import BestChart from '@/components/work/BestChart';
 import Count from '@/components/Count';
@@ -39,7 +40,7 @@ export default function Overview({ project, burst, go }: { project: Project; bur
         <div><dt>Measured</dt><dd><Count to={project.measured} /><small> of {project.variants}</small></dd></div>
         <div className={burst ? 'burst' : undefined}><dt>Best score</dt><dd>{project.best !== null ? fmt(project.best) : '–'}<small>{gain > 0 ? ` up ${fmt(gain)} since the start` : ' unchanged since the start'}</small></dd></div>
         <div><dt>Round</dt><dd><Count to={project.rounds} /><small>{round.results.length ? ' has results' : ' awaits results'}</small></dd></div>
-        <div><dt>Observed behaviour</dt><dd>{verdict ? <span className={`pill ${verdict.status}`}>{verdict.label}</span> : <span className="w-hint">None yet</span>}<small>{verdict ? ` round ${verdict.round}, ${verdict.n} results` : ` needs ${MIN_RESULTS} results`}</small></dd></div>
+        <div><dt>Observed behaviour</dt><dd>{verdict ? <span className={`pill ${verdict.status}`}><StatusIcon status={verdict.status} />{verdict.label}</span> : <span className="w-hint">None yet</span>}<small>{verdict ? ` round ${verdict.round}, ${verdict.n} results` : ` needs ${MIN_RESULTS} results`}</small></dd></div>
       </dl>
 
       <section className="w-panel" aria-labelledby="prog">

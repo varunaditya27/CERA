@@ -40,8 +40,8 @@ function Column({ title, rows, other, active, onUse, disabled, note }: { title: 
   );
 }
 
-export default function Rounds({ project, busy, act, hot, onHot, onSelect }: {
-  project: Project; busy: string; act: Act; hot: string | null; onHot: (k: string | null) => void; onSelect: (k: string) => void;
+export default function Rounds({ project, busy, act, hot, onHot, onSelect, focus }: {
+  project: Project; busy: string; act: Act; hot: string | null; onHot: (k: string | null) => void; onSelect: (k: string) => void; focus: string | null;
 }) {
   const round = project.rounds_detail.at(-1)!;
   const [drafts, setDrafts] = useDrafts(project.id, round.n);
@@ -83,7 +83,7 @@ export default function Rounds({ project, busy, act, hot, onHot, onSelect }: {
         {open && round.safer.length > 0 && <p className="w-hint">{round.batch.filter((p) => !round.safer.some((q) => q.key === p.key)).length} of {round.batch.length} picks differ. Median range width: standard {fmt(median(round.batch.map(width)))}, conservative {fmt(median(round.safer.map(width)))}. A narrower range means the model is more sure of those variants.</p>}
         {hidden > 0 && <p className="w-hint">{hidden} entered {hidden === 1 ? 'value is' : 'values are'} kept for the other batch.</p>}
 
-        <PickTable rows={picks} results={round.results} drafts={!project.simulate && pending.length ? drafts : null} edit={(k, v) => setDrafts((d) => ({ ...d, [k]: v }))} hot={hot} onHot={onHot} onSelect={onSelect} bad={bad} domain={sc} />
+        <PickTable rows={picks} results={round.results} drafts={!project.simulate && pending.length ? drafts : null} edit={(k, v) => setDrafts((d) => ({ ...d, [k]: v }))} hot={hot} onHot={onHot} onSelect={onSelect} bad={bad} domain={sc} focus={focus} />
         {bad.size > 0 && <p className="w-error-line" role="alert">Results must be numbers. Check the highlighted rows.</p>}
 
         {everything ? (

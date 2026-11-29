@@ -1,4 +1,5 @@
 import type { Project } from '@/lib/api';
+import StatusIcon from '@/components/StatusIcon';
 import { fmt } from '@/lib/format';
 import Gauge from '@/components/work/Gauge';
 import Calibration from '@/components/work/Calibration';
@@ -65,7 +66,7 @@ export default function Diagnostics({ project }: { project: Project }) {
           <Gauge inside={Math.round((judged.watch?.coverage ?? 0) * judged.results.length)} n={judged.results.length} needed={MIN_RESULTS} />
           {verdict && (
             <div className="w-verdict" aria-live="polite">
-              <span className={`pill ${verdict.status}`}>{verdict.label}</span>
+              <span className={`pill ${verdict.status}`}><StatusIcon status={verdict.status} />{verdict.label}</span>
               <p>{verdict.reason}</p>
               <p className="w-hint">Round {verdict.round}. {verdict.n} results. A small sample, so treat this as an observation of the model, not a guarantee.</p>
               {hints.length > 0 && <ul className="w-hints">{hints.map((h) => <li key={h}>{h}</li>)}</ul>}
@@ -86,7 +87,7 @@ export default function Diagnostics({ project }: { project: Project }) {
                   <td className="r">{r.watch?.coverage !== undefined ? `${Math.round(r.watch.coverage * r.watch.n)} of ${r.watch.n}` : '–'}</td>
                   <td className="r">{r.watch?.bias !== undefined ? fmt(r.watch.bias) : '–'}</td>
                   <td className="r">{r.watch?.rank !== undefined && r.watch.rank !== null ? r.watch.rank.toFixed(2) : '–'}</td>
-                  <td><span className={`pill ${r.watch?.status ?? 'waiting'}`}>{r.watch?.label ?? 'Too few results'}</span></td>
+                  <td><span className={`pill ${r.watch?.status ?? 'waiting'}`}><StatusIcon status={r.watch?.status ?? 'waiting'} />{r.watch?.label ?? 'Too few results'}</span></td>
                 </tr>
               ))}
             </tbody>

@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { ViewTransition, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, type Summary } from '@/lib/api';
 import Pill from '@/components/work/Pill';
-import { Rings } from '@/components/work/Icons';
+import { FolderSimpleDashed } from '@phosphor-icons/react';
 import { useToast } from '@/components/work/Toast';
 import { fmt } from '@/lib/format';
 
@@ -45,8 +45,8 @@ export default function Projects() {
   return (
     <div className="w-enter" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'clamp(1.25rem, 2.5vw, 2rem)' }}>
       <div className="w-head" style={{ ['--i' as string]: 0 }}>
-        <div><p className="w-crumb">Workspace</p><h1>Projects</h1></div>
-        <Link className="w-btn" href="/app/new">New project</Link>
+        <div><h1>Proteins</h1></div>
+        <Link className="w-btn" href="/new">Add protein</Link>
       </div>
 
       {error && <div className="w-err" role="alert"><span>{error} <button className="w-btn quiet small" onClick={load}>Try again</button></span></div>}
@@ -66,24 +66,24 @@ export default function Projects() {
       </section>
 
       <section aria-labelledby="mine" style={{ ['--i' as string]: 2 }}>
-        <h2 id="mine" style={{ marginBottom: '0.8rem' }}>Your projects</h2>
+        <h2 id="mine" style={{ marginBottom: '0.8rem' }}>Your proteins</h2>
         {projects === null ? (
           <div className="w-skel" />
         ) : projects.length === 0 && !error ? (
           <div className="w-empty">
-            <Rings />
-            <h3>No projects yet</h3>
+            <FolderSimpleDashed size={44} aria-hidden="true" />
+            <h3>No proteins yet</h3>
             <p>Open an example above, or upload a spreadsheet of your own variants.</p>
-            <Link className="w-btn" href="/app/new">Upload a file</Link>
+            <Link className="w-btn" href="/new">Upload a file</Link>
           </div>
         ) : (
           <div className="w-table-wrap" tabIndex={0} role="region" aria-label="Projects">
             <table className="w-table w-projects">
-              <thead><tr><th>Project</th><th>Observed</th><th>Measured</th><th className="r">Best</th><th className="r">Rounds</th></tr></thead>
+              <thead><tr><th>Protein</th><th>Observed</th><th>Measured</th><th className="r">Best</th><th className="r">Rounds</th></tr></thead>
               <tbody>
                 {projects.map((p) => (
                   <tr key={p.id}>
-                    <td><Link href={`/app/${p.id}`} className="w-rowlink">{p.name}</Link></td>
+                    <td><ViewTransition name={`protein-${p.id}`} default="none"><Link href={`/app/${p.id}`} className="w-rowlink">{p.name}</Link></ViewTransition></td>
                     <td><Pill project={p} /></td>
                     <td><div className="w-meter" aria-hidden="true"><i style={{ width: `${(p.measured / p.variants) * 100}%` }} /></div><span className="w-hint">{p.measured} of {p.variants}</span></td>
                     <td className="r">{p.best !== null ? fmt(p.best) : '–'}</td>
