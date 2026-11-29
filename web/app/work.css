@@ -1,0 +1,82 @@
+/* The working app: a light, calm surface. Classes start with w-. Colours come from the tokens in globals.css. */
+.w-shell { min-height: 100svh; background: var(--porcelain); color: var(--ink); }
+.w-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem var(--gutter); background: var(--bone-95); backdrop-filter: blur(8px); }
+.w-top .wordmark { font-size: 1.7rem; }
+.w-top nav { display: flex; gap: 1.25rem; margin-right: auto; font-weight: 500; }
+.w-top nav a { padding: 0.5rem 0; border-bottom: 2px solid transparent; }
+.w-top nav a[aria-current='page'], .w-top nav a:hover { border-color: var(--ink); }
+.w-main { max-width: 92rem; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) 5rem; display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
+.w-main h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: 1; }
+.w-main h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.1; }
+.w-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.w-sub { color: var(--muted); }
+.w-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1.5rem; border-radius: 62.4375rem; background: var(--chart); color: var(--ink); font-weight: 600; transition: transform 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease); }
+.w-btn:hover:not(:disabled) { background: var(--ink); color: var(--chart); }
+.w-btn:active:not(:disabled) { transform: scale(0.97); }
+.w-btn:disabled { background: var(--sage-2); color: var(--muted); cursor: not-allowed; }
+.w-btn.quiet { background: var(--sage); }
+.w-btn.quiet:hover:not(:disabled) { background: var(--sage-2); color: var(--ink); }
+.w-btn.small { padding: 0.5rem 1rem; font-size: 0.93rem; }
+.w-card { padding: clamp(1.25rem, 2.4vw, 2rem); border-radius: 1.5rem; background: var(--sage); display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+.w-card.white { background: #fff; }
+.w-card.deep { background: var(--spruce-deep); color: var(--porcelain); }
+.w-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+.w-tile { display: grid; gap: 0.75rem; align-content: start; padding: 1.5rem; border-radius: 1.5rem; background: var(--sage); text-align: left; transition: transform 0.4s var(--ease), background 0.3s var(--ease); }
+a.w-tile:hover, button.w-tile:hover:not(:disabled) { transform: translateY(-4px); background: var(--sage-2); }
+.w-tile.new { background: transparent; outline: 2px dashed var(--sage-2); outline-offset: -2px; place-content: center; text-align: center; font-weight: 600; }
+.w-tile b { font-family: var(--f-display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; }
+.w-tile small { color: var(--muted); font-size: 0.95rem; }
+.w-stats { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+.w-stat { display: grid; }
+.w-stat b { font-family: var(--f-display); font-weight: 400; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.w-stat span { color: var(--muted); font-size: 0.9rem; }
+.w-cols { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(1rem, 2.4vw, 2rem); align-items: start; }
+.w-side { position: sticky; top: 5rem; display: grid; gap: 1rem; min-width: 0; }
+.w-seg { display: inline-flex; padding: 0.25rem; border-radius: 62.4375rem; background: var(--porcelain); width: fit-content; }
+.w-seg button { padding: 0.5rem 1.25rem; border-radius: 62.4375rem; font-weight: 600; font-size: 0.95rem; }
+.w-seg button[aria-pressed='true'] { background: var(--ink); color: var(--porcelain); }
+.w-table-wrap { overflow-x: auto; border-radius: 1rem; background: #fff; }
+.w-table { width: 100%; border-collapse: collapse; font-size: 0.97rem; }
+.w-table th { text-align: left; padding: 0.75rem 1rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); background: transparent; white-space: nowrap; }
+.w-table td { padding: 0.75rem 1rem; vertical-align: middle; }
+.w-table tbody tr:nth-child(odd) { background: var(--porcelain); }
+.w-table tbody tr:hover { background: var(--sage); }
+.w-table .r { text-align: right; font-variant-numeric: tabular-nums; }
+.w-key { font-family: ui-monospace, Menlo, monospace; font-weight: 600; font-size: 0.93rem; overflow-wrap: anywhere; min-width: 9rem; }
+.w-key small { display: block; margin-top: 0.15rem; font-family: var(--f-text); font-weight: 400; color: var(--muted); font-size: 0.82rem; }
+.w-range { position: relative; width: 8rem; height: 0.75rem; border-radius: 0.375rem; background: var(--sage); }
+.w-range i { position: absolute; top: 0; bottom: 0; border-radius: 0.375rem; background: var(--sky); opacity: 0.6; }
+.w-range em { position: absolute; top: -3px; width: 4px; height: calc(100% + 6px); margin-left: -2px; border-radius: 2px; background: var(--ink); }
+.w-range b { position: absolute; top: -3px; width: 0.9rem; height: 0.9rem; margin-left: -0.45rem; border-radius: 50%; background: var(--chart); outline: 2px solid var(--ink); }
+.w-range b.miss { background: var(--coral); }
+.w-input { width: 100%; padding: 0.75rem 1rem; border: 2px solid transparent; border-radius: 0.75rem; background: #fff; color: var(--ink); transition: border-color 0.2s; }
+.w-input:focus-visible { outline: none; border-color: var(--ink); }
+.w-input.num { width: 6.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+textarea.w-input { min-height: 6rem; resize: vertical; font-family: ui-monospace, Menlo, monospace; font-size: 0.9rem; }
+.w-field { display: grid; gap: 0.5rem; }
+.w-field > span:first-child, .w-field > label:first-child { font-weight: 600; }
+.w-hint { color: var(--muted); font-size: 0.93rem; }
+.w-form { display: grid; gap: 1.5rem; max-width: 46rem; }
+.w-note { padding: 1rem 1.25rem; border-radius: 1rem; background: #fff; font-size: 0.95rem; }
+.w-err { padding: 1rem 1.25rem; border-radius: 1rem; background: var(--coral); color: var(--ink); font-weight: 500; }
+.w-verdict { display: grid; gap: 0.5rem; }
+.w-verdict .pill { width: fit-content; font-size: 1.25rem; padding: 0.5rem 1.25rem; }
+.w-rounds { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.w-rounds li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #fff; }
+.w-rounds li > span:last-child { color: var(--muted); font-size: 0.93rem; margin-left: auto; }
+.w-skel { border-radius: 1rem; background: linear-gradient(100deg, var(--sage) 30%, var(--porcelain) 50%, var(--sage) 70%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; min-height: 8rem; }
+.w-wait { display: grid; gap: 1rem; justify-items: center; text-align: center; padding: 4rem 1rem; }
+.w-map { position: relative; height: clamp(20rem, 46vh, 30rem); border-radius: 1rem; overflow: hidden; background: var(--spruce-deep); }
+.w-map canvas { width: 100%; height: 100%; touch-action: none; }
+.w-map-tip { position: absolute; pointer-events: none; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: var(--porcelain); color: var(--ink); font-size: 0.85rem; line-height: 1.35; box-shadow: 0 4px 16px rgb(0 0 0 / 0.25); white-space: nowrap; }
+.w-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.88rem; color: var(--muted-dark); }
+.w-legend i { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; margin-right: 0.4rem; vertical-align: -1px; }
+.w-card.deep .w-hint { color: var(--muted-dark); }
+.w-check { display: flex; gap: 0.75rem; align-items: center; cursor: pointer; }
+.w-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--ink); }
+.w-details summary { cursor: pointer; font-weight: 600; }
+.w-details[open] summary { margin-bottom: 1rem; }
+.w-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.w-main :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 960px) { .w-cols { grid-template-columns: minmax(0, 1fr); } .w-side { position: static; } .w-top nav { display: none; } }
+.w-tile .pill { justify-self: start; }

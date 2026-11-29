@@ -4,13 +4,11 @@ export default function Footer() {
   return (
     <footer className="foot" data-tone="dark">
       <div className="foot-row">
-        <Link href="/" className="wordmark">C.E.R.A.</Link>
+        <Link href="/" className="wordmark">CERA</Link>
         <nav className="foot-links" aria-label="Footer">
-          <Link href="/predict">Predict</Link>
-          <Link href="/search">Search</Link>
-          <Link href="/goal">Goal</Link>
+          <Link href="/app">App</Link>
           <Link href="/evidence">Evidence</Link>
-          <Link href="/evidence#words">Glossary</Link>
+          <Link href="/evidence#words">Words used</Link>
         </nav>
       </div>
     </footer>

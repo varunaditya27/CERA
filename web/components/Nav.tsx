@@ -5,9 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const links = [
-  { href: '/predict', label: 'Predict' },
-  { href: '/search', label: 'Search' },
-  { href: '/goal', label: 'Goal' },
+  { href: '/#how', label: 'How it works' },
   { href: '/evidence', label: 'Evidence' },
 ];
 
@@ -22,7 +20,7 @@ export default function Nav() {
   }, []);
   return (
     <header className="nav" data-scrolled={scrolled ? 'true' : 'false'}>
-      <Link href="/" className="wordmark" aria-label="C.E.R.A. home">C.E.R.A.</Link>
+      <Link href="/" className="wordmark" aria-label="CERA home">CERA</Link>
       <nav aria-label="Primary">
         {links.map((l) => (
           <Link key={l.href} href={l.href} aria-current={path === l.href ? 'page' : undefined}>
@@ -30,7 +28,7 @@ export default function Nav() {
           </Link>
         ))}
       </nav>
-      <Link href="/predict" className="btn btn-small nav-cta" data-magnetic>Live demo</Link>
+      <Link href="/app" className="btn btn-small nav-cta" data-magnetic>Open the app</Link>
     </header>
   );
 }
