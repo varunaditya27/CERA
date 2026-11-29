@@ -109,6 +109,12 @@ def project(pid: str):
     return guarded(service.get, pid)
 
 
+@router.delete('/api/projects/{pid}', status_code=204)
+def remove(pid: str, request: Request):
+    local_only(request)
+    guarded(service.delete, pid)
+
+
 @router.get('/api/projects/{pid}/landscape')
 def landscape(pid: str):
     return guarded(service.landscape, pid)

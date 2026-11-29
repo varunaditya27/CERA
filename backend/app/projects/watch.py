@@ -7,7 +7,7 @@ MIN_RANK = 0.2
 TRUSTED_COVERAGE = 0.75
 DRIFTING_COVERAGE = 0.5
 
-LABELS = {'waiting': 'Not enough results yet', 'trusted': 'Trusted', 'drifting': 'Drifting', 'unreliable': "Don't rely on it"}
+LABELS = {'waiting': 'Too few results', 'trusted': 'Holding up', 'drifting': 'Drifting', 'unreliable': 'Not holding up'}
 
 
 def assess(results):

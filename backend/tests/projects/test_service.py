@@ -92,6 +92,34 @@ class ServiceTest(unittest.TestCase):
         project = service.get(pid)
         self.assertEqual((project['status'], project['error']), ('failed', 'A GPU is required to read new sequences.'))
 
+    def test_results_can_be_added_in_several_steps(self):
+        pid = self.make(hide_scores=30)
+        keys = [i['key'] for i in service.get(pid)['rounds_detail'][0]['batch']]
+        service.add_results(pid, {k: 0.5 for k in keys[:3]})
+        self.assertEqual(service.get(pid)['watch']['status'], 'waiting')
+        service.add_results(pid, {k: 0.5 for k in keys[3:8]})
+        project = service.get(pid)
+        self.assertEqual(project['rounds_detail'][0]['watch']['n'], 8)
+        self.assertEqual(project['history'][0]['best'], max(project['start_best'], 0.5))
+
+    def test_constant_scores_are_refused(self):
+        lines = [line.rsplit(',', 1)[0] for line in upload(30).split('\n')[1:]]
+        rows = ['mutations,score'] + [line + ',1' for line in lines[:20]] + [line + ',' for line in lines[20:]]
+        with self.assertRaisesRegex(UploadError, 'all the same'):
+            service.create('x', WT, '\n'.join(rows), embed=fake_embed, background=False)
+
+    def test_interrupted_reading_is_reported_and_delete_removes_the_project(self):
+        pid = self.make(hide_scores=30)
+        project = service._load(pid)
+        project['status'] = 'preparing'
+        service._save(project)
+        self.assertEqual(service.get(pid)['status'], 'failed')
+        self.assertIn('interrupted', service.get(pid)['error'])
+        service.delete(pid)
+        with self.assertRaises(service.NotFound):
+            service.get(pid)
+        self.assertEqual(service.listing(), [])
+
     def test_landscape_marks_measured_and_suggested(self):
         pid = self.make(hide_scores=30)
         states = [p['state'] for p in service.landscape(pid)]

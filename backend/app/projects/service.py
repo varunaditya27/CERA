@@ -4,6 +4,7 @@ import json
 import os
 import random
 import re
+import shutil
 import tempfile
 import threading
 import time
@@ -16,6 +17,7 @@ from app.datasets.amylase import ROOT
 from app.experiments.acquisition import choose_acquisition
 from app.llm.goal_compiler import DEFAULT_SPEC
 from app.predictors.gp_group import fit_gp_group
+from app.features.variant_vectors import MODEL
 from app.projects.features import encode, model_embed
 from app.projects.parse import UploadError, parse_upload
 from app.projects.watch import assess
@@ -27,6 +29,7 @@ MIN_MEASURED = 10
 BATCH = 10
 Z = 1.645
 _lock = threading.RLock()
+_active = set()
 
 
 class NotFound(Exception):
@@ -55,7 +58,12 @@ def _write(path, text):
 
 
 def _load(pid):
-    return json.loads((_path(pid) / 'project.json').read_text(encoding='utf-8'))
+    project = json.loads((_path(pid) / 'project.json').read_text(encoding='utf-8'))
+    if project['status'] == 'preparing' and pid not in _active:
+        project['status'] = 'failed'
+        project['error'] = 'Reading was interrupted, probably by a restart. Delete this project and upload it again.'
+        _save(project)
+    return project
 
 
 def _save(project):
@@ -85,12 +93,17 @@ def create(name, sequence, csv_text, hide_scores=None, goal=None, embed=model_em
         raise UploadError(f'At least {MIN_MEASURED} variants need a measured score.')
     elif len(scored) == len(variants):
         raise UploadError('Leave the score blank for variants you have not measured yet.')
+    shown = [v['score'] for v in variants if v['score'] is not None]
+    if np.ptp(shown) == 0:
+        raise UploadError('The measured scores are all the same, so there is nothing to learn from.')
     project = {'id': pid, 'name': name, 'created': time.time(), 'status': 'preparing', 'error': None,
+               'stage': 'Reading sequences', 'start_best': max(shown),
                'sequence': sequence, 'simulate': hidden is not None, 'hidden': hidden,
                'goal': goal, 'variants': [{'key': v['key'], 'sequence': v['sequence'], 'score': v['score']} for v in variants],
                'rounds': []}
     (PROJECTS / pid).mkdir(parents=True)
     _save(project)
+    _active.add(pid)
     run = threading.Thread(target=prepare, args=(pid, embed), daemon=True)
     run.start() if background else prepare(pid, embed)
     return pid
@@ -102,14 +115,18 @@ def prepare(pid, embed=model_embed):
         try:
             keys = [v['key'] for v in project['variants']]
             vectors, coords, d = encode(project['sequence'], keys, [v['sequence'] for v in project['variants']], embed)
+            project['stage'] = 'Fitting the model'
+            _save(project)
             np.savez(PROJECTS / pid / 'features.npz', keys=np.array(keys), vectors=np.array([vectors[k] for k in keys]), coords=coords, d=d)
-            project['status'] = 'ready'
+            project['status'], project['stage'] = 'ready', 'Choosing the first ten'
             _save(project)
             suggest(pid)
         except Exception as error:
             project = _load(pid)
             project['status'], project['error'] = 'failed', str(error)[:300]
             _save(project)
+        finally:
+            _active.discard(pid)
 
 
 def _features(pid):
@@ -229,6 +246,7 @@ def add_results(pid, new_scores):
                                            'lower': lower, 'upper': upper, 'in_batch': key in chosen})
         if current:
             current['watch'] = assess(current['results'])
+            current['best_after'] = max(v['score'] for v in project['variants'] if v['score'] is not None)
         _save(project)
         return project
 
@@ -247,7 +265,7 @@ def reveal(pid):
 def summary(project):
     scored = [v['score'] for v in project['variants'] if v['score'] is not None]
     return {'id': project['id'], 'name': project['name'], 'created': project['created'], 'status': project['status'],
-            'error': project['error'], 'variants': len(project['variants']), 'measured': len(scored),
+            'error': project['error'], 'stage': project.get('stage'), 'variants': len(project['variants']), 'measured': len(scored),
             'best': max(scored) if scored else None, 'rounds': len(project['rounds']), 'simulate': project['simulate'],
             'watch': overall_watch(project)}
 
@@ -263,9 +281,15 @@ def overall_watch(project):
 def public(project):
     result = summary(project)
     result.update({'sequence': project['sequence'], 'goal': project['goal'], 'rounds_detail': project['rounds'],
-                   'history': [{'round': r['n'], 'best': max((x['score'] for x in r['results']), default=None),
+                   'start_best': project.get('start_best'), 'model': MODEL, 'predictor': 'Gaussian process on language-model features',
+                   'history': [{'round': r['n'], 'best': r.get('best_after'),
                                 'status': (r['watch'] or {}).get('status')} for r in project['rounds']]})
     return result
+
+
+def delete(pid):
+    with _lock:
+        shutil.rmtree(_path(pid))
 
 
 def get(pid):

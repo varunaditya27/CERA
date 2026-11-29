@@ -47,6 +47,12 @@ class ProjectsApiTest(unittest.TestCase):
         again = self.client.post(f'/api/projects/{pid}/results', json={'scores': {'nope': 1}})
         self.assertEqual(again.status_code, 422)
 
+    def test_delete_over_http(self):
+        pid = self.make()
+        self.assertEqual(self.client.delete(f'/api/projects/{pid}').status_code, 204)
+        self.assertEqual(self.client.get(f'/api/projects/{pid}').status_code, 404)
+        self.assertEqual(self.client.delete(f'/api/projects/{pid}').status_code, 404)
+
     def test_remote_clients_cannot_write(self):
         remote = TestClient(app, client=('203.0.113.9', 50000))
         response = remote.post('/api/projects', json={'name': 'p', 'sequence': WT, 'csv': upload()})
