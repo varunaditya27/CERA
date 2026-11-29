@@ -19,3 +19,4 @@ output/web_goals/
 .hallmark/
 .taste-skill/
 output/variant_features/*.npz
+output/demo_backup/
