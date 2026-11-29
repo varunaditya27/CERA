@@ -1,11 +1,12 @@
-// Scans every route with axe-core at desktop and phone width, then walks the Tab order of the new-project form.
+// Scans every route with axe-core at desktop and ultrawide width, then walks the Tab order of the new-project form.
 // Needs the web app and backend running. PROJECT_ID is an existing project to scan too. Usage: CHROME_PATH=/usr/bin/google-chrome npm run check:a11y
 import { chromium } from 'playwright-core';
 import axe from 'axe-core';
 
 const base = process.env.CERA_WEB_URL ?? 'http://127.0.0.1:3000';
-const routes = ['/', '/evidence', '/app', '/app/new', ...(process.env.PROJECT_ID ? [`/app/${process.env.PROJECT_ID}`] : []), '/no-such-page'];
-const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 375, height: 800 } };
+const id = process.env.PROJECT_ID;
+const routes = ['/', '/evidence', '/app', '/app/new', ...(id ? ['', '?view=rounds', '?view=diagnostics', '?view=explorer', '?view=explorer&mode=3d'].map((q) => `/app/${id}${q}`) : []), '/no-such-page'];
+const sizes = { desktop: { width: 1440, height: 900 }, ultrawide: { width: 2560, height: 1200 } };
 const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });

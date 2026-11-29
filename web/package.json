@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "typecheck": "tsc --noEmit",
-    "check:a11y": "node checks/accessibility.mjs"
+    "check:a11y": "node checks/accessibility.mjs",
+    "check:flow": "node checks/flow.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

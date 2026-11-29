@@ -1,221 +1,111 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { api, type Pick, type Point, type Project, type Result, type Round } from '@/lib/api';
-import { fmt } from '@/lib/format';
-import Pill from '@/components/work/Pill';
-import ProjectMap from '@/components/work/ProjectMap';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { api } from '@/lib/api';
+import { Contours, Drift, Interval, Locate, Rings } from '@/components/work/Icons';
+import { useToast } from '@/components/work/Toast';
+import { useProject } from '@/components/work/project/useProject';
+import Overview from '@/components/work/project/Overview';
+import Rounds from '@/components/work/project/Rounds';
+import Diagnostics from '@/components/work/project/Diagnostics';
+import Explorer from '@/components/work/project/Explorer';
 
-function RangeBar({ row, lo, hi, result }: { row: Pick; lo: number; hi: number; result?: Result }) {
-  const at = (v: number) => `${Math.min(100, Math.max(0, ((v - lo) / (hi - lo || 1)) * 100))}%`;
-  const inside = result ? result.lower <= result.score && result.score <= result.upper : true;
-  return (
-    <div className="w-range" role="img" aria-label={`Likely range ${fmt(row.lower)} to ${fmt(row.upper)}${result ? `, measured ${fmt(result.score)}` : ''}`}>
-      <i style={{ left: at(row.lower), width: `calc(${at(row.upper)} - ${at(row.lower)})` }} />
-      <em style={{ left: at(row.mean) }} />
-      {result && <b className={inside ? '' : 'miss'} style={{ left: at(result.score) }} />}
-    </div>
-  );
-}
+const STAGES = ['Reading sequences', 'Fitting the model', 'Choosing the first ten'];
+const VIEWS = [['overview', 'Overview', <Contours key="o" />], ['rounds', 'Rounds', <Interval key="r" />], ['diagnostics', 'Diagnostics', <Drift key="d" />], ['explorer', 'Explorer', <Locate key="e" />]] as const;
 
-function table(rows: Pick[], results: Result[], drafts: Record<string, string> | null, edit: (key: string, value: string) => void) {
-  const done = new Map(results.map((r) => [r.key, r]));
-  const all = [...rows.flatMap((r) => [r.lower, r.upper]), ...results.map((r) => r.score)];
-  const lo = Math.min(...all), hi = Math.max(...all);
+function Project() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const path = usePathname();
+  const params = useSearchParams();
+  const toast = useToast();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { project, points, problem, busy, burst, load, act } = useProject(id);
+  const [hot, setHot] = useState<string | null>(null);
+
+  const view = VIEWS.find(([v]) => v === params.get('view'))?.[0] ?? 'overview';
+  const sel = params.get('v');
+  const mode = params.get('mode') === '3d' ? '3d' : '2d';
+  const go = useCallback((changes: Record<string, string | null>) => {
+    const next = new URLSearchParams(params.toString());
+    Object.entries(changes).forEach(([k, v]) => (v === null ? next.delete(k) : next.set(k, v)));
+    router.replace(`${path}?${next.toString()}`, { scroll: false });
+  }, [params, path, router]);
+  const select = useCallback((key: string | null) => go({ v: key, ...(key ? { view: 'explorer' } : {}) }), [go]);
+
+  async function remove() {
+    try {
+      await api(`/api/projects/${id}`, { method: 'DELETE' });
+      try { Object.keys(localStorage).filter((k) => k.startsWith(`cera-drafts-${id}`)).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
+      toast('Project deleted');
+      router.push('/app');
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    }
+  }
+
+  if (problem === 'missing') return <div className="w-empty"><Rings /><h1>Project not found</h1><p>It may have been deleted.</p><Link className="w-btn" href="/app">Back to projects</Link></div>;
+  if (problem === 'offline' && !project) return <div className="w-empty"><Rings color="#b43e37" /><h1>Cannot reach the backend</h1><p>Start it with <code>make up</code>, then try again.</p><button className="w-btn" onClick={load}>Try again</button></div>;
+  if (!project) return <div style={{ display: 'grid', gap: '1rem' }} aria-busy="true"><div className="w-skel" style={{ minHeight: '4rem' }} /><div className="w-skel" style={{ minHeight: '5rem' }} /><div className="w-skel" style={{ minHeight: '20rem' }} /></div>;
+
+  if (project.status === 'preparing') {
+    const at = Math.max(0, STAGES.indexOf(project.stage ?? ''));
+    return (
+      <div className="w-wait" role="status">
+        <div className="w-orbit" aria-hidden="true"><i /><i /><i /><b /></div>
+        <h1>Reading {project.variants} variants</h1>
+        <p className="w-sub">A protein language model describes each one on the GPU.</p>
+        <ol className="w-stage-list">{STAGES.map((s, i) => <li key={s} data-s={i < at ? 'done' : i === at ? 'now' : 'todo'}>{s}</li>)}</ol>
+      </div>
+    );
+  }
+  if (project.status === 'failed') {
+    return (
+      <div className="w-enter" style={{ display: 'grid', gap: '1.25rem', maxWidth: '40rem' }}>
+        <h1>{project.name}</h1>
+        <div className="w-err" role="alert"><span><b>This project could not be prepared.</b><br />{project.error}</span></div>
+        <div className="w-actions"><button className="w-btn danger" onClick={remove}>Delete project</button><Link className="w-btn quiet" href="/app">Back to projects</Link></div>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-table-wrap" tabIndex={0} role="region" aria-label="Variants">
-      <table className="w-table">
-        <thead><tr><th>Variant</th><th className="r">Guess</th><th>Likely range</th><th className="r">Result</th></tr></thead>
-        <tbody>
-          {rows.map((r) => {
-            const result = done.get(r.key);
-            return (
-              <tr key={r.key}>
-                <td className="w-key">{r.key.replaceAll(':', ':\u200b')}<small>{r.changes} {r.changes === 1 ? 'change' : 'changes'}. {r.reason}</small></td>
-                <td className="r">{fmt(r.mean)}</td>
-                <td><RangeBar row={r} lo={lo} hi={hi} result={result} /></td>
-                <td className="r">
-                  {result ? fmt(result.score) : drafts ? (
-                    <input className="w-input num" inputMode="decimal" aria-label={`Result for ${r.key}`} value={drafts[r.key] ?? ''} onChange={(e) => edit(r.key, e.target.value)} />
-                  ) : '–'}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <div className="w-stack w-enter">
+      <header className="w-head">
+        <div style={{ display: 'grid', gap: '0.5rem' }}>
+          <p className="w-crumb"><Link href="/app">Projects</Link> / {project.name}</p>
+          <h1>{project.name}</h1>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <span className={`w-chip ${project.simulate ? 'warn' : ''}`}>{project.simulate ? 'Simulated lab' : 'Your data'}</span>
+            <span className="w-chip">{project.sequence.length} letters</span>
+            {project.goal && <span className="w-chip">Goal set</span>}
+          </div>
+        </div>
+        <button className="w-btn danger small" onClick={() => dialog.current?.showModal()}>Delete</button>
+      </header>
+
+      <nav className="w-tabs" aria-label="Project views">
+        {VIEWS.map(([v, label, icon]) => (
+          <button key={v} aria-current={view === v ? 'page' : undefined} onClick={() => go({ view: v === 'overview' ? null : v })}>{icon}{label}{v === 'rounds' ? <span className="w-count">{project.rounds}</span> : null}</button>
+        ))}
+      </nav>
+
+      {view === 'overview' && <Overview project={project} burst={burst} go={(v) => go({ view: v })} />}
+      {view === 'rounds' && <Rounds project={project} busy={busy} act={act} hot={hot ?? sel} onHot={setHot} onSelect={select} />}
+      {view === 'diagnostics' && <Diagnostics project={project} />}
+      {view === 'explorer' && <Explorer project={project} points={points} sel={sel} onSelect={select} mode={mode} setMode={(m) => go({ mode: m === '2d' ? null : m })} hot={hot} />}
+
+      <dialog ref={dialog} className="w-dialog" aria-labelledby="del-title">
+        <h2 id="del-title">Delete this project?</h2>
+        <p>This removes {project.name} and its results from this computer. It cannot be undone.</p>
+        <form method="dialog" className="w-actions"><button className="w-btn danger" value="delete" onClick={remove}>Delete</button><button className="w-btn quiet" value="cancel">Cancel</button></form>
+      </dialog>
     </div>
   );
 }
 
 export default function ProjectPage() {
-  const { id } = useParams<{ id: string }>();
-  const [project, setProject] = useState<Project | null>(null);
-  const [points, setPoints] = useState<Point[]>([]);
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState('');
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-
-  const load = useCallback(async () => {
-    try {
-      const p = await api<Project>(`/api/projects/${id}`);
-      setProject(p);
-      if (p.status === 'ready') setPoints(await api<Point[]>(`/api/projects/${id}/landscape`));
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }, [id]);
-
-  useEffect(() => { load(); }, [load]);
-  useEffect(() => {
-    if (project?.status !== 'preparing') return;
-    const timer = setInterval(load, 2500);
-    return () => clearInterval(timer);
-  }, [project?.status, load]);
-
-  async function act(name: string, path: string, body?: unknown) {
-    setBusy(name);
-    setError('');
-    try {
-      setProject(await api<Project>(`/api/projects/${id}/${path}`, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) }));
-      setDrafts({});
-      setPoints(await api<Point[]>(`/api/projects/${id}/landscape`));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy('');
-    }
-  }
-
-  const round: Round | undefined = project?.rounds_detail.at(-1);
-  const open = !!round && round.results.length === 0;
-  const picks = round ? (round.chosen === 'safer' ? round.safer : round.batch) : [];
-  const changed = useMemo(() => {
-    if (!round) return 0;
-    const standard = new Set(round.batch.map((r) => r.key));
-    return round.safer.filter((r) => !standard.has(r.key)).length;
-  }, [round]);
-  const entered = Object.entries(drafts).filter(([, v]) => v.trim() !== '');
-  const invalid = entered.some(([, v]) => !Number.isFinite(Number(v)));
-
-  if (!project) return error ? <p className="w-err" role="alert">{error}</p> : <div className="w-skel" />;
-
-  if (project.status === 'preparing') {
-    return (
-      <div className="w-wait">
-        <span className="pulse" aria-hidden="true" />
-        <h1>Reading {project.variants} sequences</h1>
-        <p className="w-sub" role="status">This takes under a minute. CERA is describing each variant with a protein language model.</p>
-      </div>
-    );
-  }
-
-  if (project.status === 'failed') {
-    return (
-      <>
-        <h1>{project.name}</h1>
-        <p className="w-err" role="alert">{project.error}</p>
-        <div className="w-actions"><Link className="w-btn quiet" href="/app">Back to projects</Link></div>
-      </>
-    );
-  }
-
-  const verdict = project.watch;
-  return (
-    <>
-      <div className="w-head">
-        <div>
-          <p className="w-sub"><Link className="inline" href="/app">Projects</Link>{project.simulate ? ' / Example with hidden scores' : ''}</p>
-          <h1>{project.name}</h1>
-        </div>
-        <div className="w-stats">
-          <div className="w-stat"><b>{project.measured}</b><span>of {project.variants} measured</span></div>
-          <div className="w-stat"><b>{project.best !== null ? fmt(project.best) : '–'}</b><span>best score</span></div>
-          <div className="w-stat"><b>{project.rounds}</b><span>{project.rounds === 1 ? 'round' : 'rounds'}</span></div>
-        </div>
-      </div>
-      {error && <p className="w-err" role="alert">{error}</p>}
-
-      <div className="w-cols">
-        <div style={{ display: 'grid', gap: '1.5rem', minWidth: 0 }}>
-          {round && (
-            <section className="w-card" aria-labelledby="pick">
-              <div className="w-head">
-                <h2 id="pick">Round {round.n}: {open ? 'next ten to test' : 'results'}</h2>
-                {open && (
-                  <div className="w-seg" role="group" aria-label="Scoring">
-                    <button aria-pressed={round.chosen === 'standard'} disabled={!!busy} onClick={() => act('safer', 'safer', { use: false })}>Standard</button>
-                    <button aria-pressed={round.chosen === 'safer'} disabled={!!busy || !round.safer.length} onClick={() => act('safer', 'safer', { use: true })}>Try safer scoring</button>
-                  </div>
-                )}
-              </div>
-              {open && (
-                <p className="w-hint">
-                  {round.chosen === 'standard'
-                    ? 'Standard scoring ranks by the guess plus the model\'s doubt, so it also tests variants it knows little about.'
-                    : `Safer scoring avoids doubtful guesses and variants far from the ones you measured. ${changed} of ${round.safer.length} picks differ from standard. In our tests it rarely beat standard scoring.${project.goal ? ` It follows your goal: "${project.goal.text}".` : ''}`}
-                </p>
-              )}
-              {table(picks, round.results, open && !project.simulate ? drafts : null, (k, v) => setDrafts((d) => ({ ...d, [k]: v })))}
-              <div className="w-actions">
-                {open && project.simulate && <button className="w-btn" disabled={!!busy} onClick={() => act('reveal', 'reveal')}>{busy === 'reveal' ? 'Measuring…' : 'Reveal results from the file'}</button>}
-                {open && !project.simulate && (
-                  <button className="w-btn" disabled={!!busy || !entered.length || invalid} onClick={() => act('results', 'results', { scores: Object.fromEntries(entered.map(([k, v]) => [k, Number(v)])) })}>
-                    {busy === 'results' ? 'Saving…' : `Save ${entered.length || ''} ${entered.length === 1 ? 'result' : 'results'}`}
-                  </button>
-                )}
-                {!open && <button className="w-btn" disabled={!!busy || project.measured >= project.variants} onClick={() => act('suggest', 'suggest')}>{busy === 'suggest' ? 'Choosing…' : 'Suggest the next ten'}</button>}
-                {open && !project.simulate && <span className="w-hint">Enter the scores you measured. You can leave some blank.</span>}
-              </div>
-            </section>
-          )}
-
-          {project.rounds_detail.slice(0, -1).reverse().map((r) => (
-            <details className="w-card w-details" key={r.n}>
-              <summary>Round {r.n}: {r.results.length} results{r.watch ? `, ${r.watch.label.toLowerCase()}` : ''}</summary>
-              {table(r.chosen === 'safer' ? r.safer : r.batch, r.results, null, () => {})}
-            </details>
-          ))}
-        </div>
-
-        <aside className="w-side">
-          <section className="w-card white" aria-labelledby="watch">
-            <h2 id="watch">Watch</h2>
-            {!verdict ? <p className="w-sub">Add results for a round and CERA will check its guesses.</p> : (
-              <div className="w-verdict">
-                <span className={`pill ${verdict.status}`}>{verdict.label}</span>
-                <p>{verdict.reason}</p>
-                <p className="w-hint">Round {verdict.round}. An estimate from {verdict.n} results, not a guarantee.</p>
-              </div>
-            )}
-            {project.rounds_detail.some((r) => r.watch) && (
-              <ul className="w-rounds">
-                {[...project.rounds_detail].reverse().filter((r) => r.watch).map((r) => (
-                  <li key={r.n}>
-                    <b>Round {r.n}</b>
-                    <span className={`pill ${r.watch!.status}`}>{r.watch!.label}</span>
-                    <span>{r.watch!.coverage !== undefined ? `${Math.round(r.watch!.coverage * r.watch!.n)} of ${r.watch!.n} inside range` : `${r.watch!.n} results`}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="w-card deep" aria-labelledby="map">
-            <h2 id="map">Map of variants</h2>
-            <ProjectMap points={points} />
-            <div className="w-legend">
-              <span><i style={{ background: '#f6fbf3' }} />Measured</span>
-              <span><i style={{ background: '#c9f45c' }} />Suggested, with likely range</span>
-              <span><i style={{ background: '#5cb8ff' }} />Not measured, larger means more doubt</span>
-              <span><i style={{ background: '#ffc94a' }} />Best so far</span>
-            </div>
-            <p className="w-hint">Height is the guess or the measured score. Drag to turn, scroll to zoom.</p>
-          </section>
-        </aside>
-      </div>
-    </>
-  );
+  return <Suspense fallback={<div className="w-skel" aria-busy="true" />}><Project /></Suspense>;
 }

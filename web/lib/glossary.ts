@@ -7,7 +7,7 @@ export const glossary = {
   ridge: ['ridge model', 'A simple, fast statistical model. The older approach that Pick is compared with.'],
   range: ['likely range', 'The span of scores the model expects for a variant. If the model is trustworthy, results land inside it about nine times in ten.'],
   held: ['guesses that held', 'The share of measured results that landed inside the likely range. Higher means more trustworthy.'],
-  safer: ['safer scoring', 'An alternative way to rank candidates that avoids uncertain guesses and variants far from the ones you measured.'],
+  safer: ['conservative scoring', 'An alternative ranking that downweights doubtful guesses and variants far from the ones you measured. It is not a measure of biological safety.'],
   rank: ['rank correlation', 'How well the order of the guesses matches the order of the results. 1 is a perfect match, 0 is no match.'],
   benchmark: ['benchmark data', 'Public lab measurements that researchers use to compare methods. Searches here replay them, so no new lab work is involved.'],
 } as const;

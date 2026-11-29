@@ -31,7 +31,7 @@ export type Result = { key: string; score: number; mean: number; std: number; lo
 
 export type Round = {
   n: number; measured_before: number; chosen: 'standard' | 'safer';
-  batch: Pick[]; safer: Pick[]; results: Result[]; watch: Verdict | null;
+  batch: Pick[]; safer: Pick[]; results: Result[]; watch: Verdict | null; best_after?: number;
 };
 
 export type Goal = {
@@ -40,12 +40,12 @@ export type Goal = {
 };
 
 export type Summary = {
-  id: string; name: string; created: number; status: 'preparing' | 'ready' | 'failed'; error: string | null;
+  id: string; name: string; created: number; status: 'preparing' | 'ready' | 'failed'; error: string | null; stage: string | null;
   variants: number; measured: number; best: number | null; rounds: number; simulate: boolean; watch: Verdict | null;
 };
 
 export type Project = Summary & {
-  sequence: string; goal: { id: string; text: string } | null; rounds_detail: Round[];
+  sequence: string; start_best: number | null; model: string; predictor: string; goal: { id: string; text: string } | null; rounds_detail: Round[];
   history: { round: number; best: number | null; status: Status | null }[];
 };
 

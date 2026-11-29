@@ -1,20 +1,34 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, API, type Goal } from '@/lib/api';
+import { Sheet } from '@/components/work/Icons';
 
-function countRows(text: string) {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#')).slice(1);
-  return { rows: lines.length, scored: lines.filter((l) => (l.split(',')[1] ?? '').trim() !== '').length };
+const AMINO = /^[ACDEFGHIKLMNPQRSTVWY]*$/;
+const MIN = 10;
+const DRAFT = 'cera-new-project';
+
+function inspect(text: string) {
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/);
+  const embedded = lines.find((l) => /^#\s*sequence\s*:/i.test(l))?.split(':').slice(1).join(':').replace(/\s/g, '').toUpperCase() ?? '';
+  const body = lines.filter((l) => l.trim() && !l.startsWith('#'));
+  const header = (body[0] ?? '').split(',').map((h) => h.trim().toLowerCase());
+  const rows = body.slice(1);
+  const scoreAt = header.indexOf('score');
+  const scored = scoreAt < 0 ? 0 : rows.filter((r) => (r.split(',')[scoreAt] ?? '').trim() !== '').length;
+  return { embedded, columns: header.includes('mutations') && scoreAt >= 0, rows: rows.length, scored, blank: rows.length - scored };
 }
 
 export default function NewProject() {
   const router = useRouter();
   const [name, setName] = useState('');
+  const [fileName, setFileName] = useState('');
   const [sequence, setSequence] = useState('');
   const [csv, setCsv] = useState('');
-  const [hide, setHide] = useState(false);
+  const [over, setOver] = useState(false);
+  const [simulate, setSimulate] = useState(true);
   const [start, setStart] = useState(40);
   const [goalOn, setGoalOn] = useState(false);
   const [goalText, setGoalText] = useState('');
@@ -23,31 +37,53 @@ export default function NewProject() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => { api<{ goal: boolean }>('/api/features').then((f) => setGoalOn(f.goal)).catch(() => setGoalOn(false)); }, []);
+  const [restored, setRestored] = useState(false);
   useEffect(() => {
-    api<{ goal: boolean }>('/api/features').then((f) => setGoalOn(f.goal)).catch(() => {});
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT) ?? 'null');
+      if (d) { setName(d.name ?? ''); setSequence(d.sequence ?? ''); setGoalText(d.goalText ?? ''); setCsv(d.csv ?? ''); setFileName(d.fileName ?? ''); if (d.csv || d.name) setRestored(true); }
+    } catch { /* no saved draft */ }
   }, []);
+  useEffect(() => {
+    try {
+      const keep = csv.length < 1_500_000;
+      localStorage.setItem(DRAFT, JSON.stringify({ name, sequence, goalText, csv: keep ? csv : '', fileName: keep ? fileName : '' }));
+    } catch { /* storage unavailable */ }
+  }, [name, sequence, goalText, csv, fileName]);
 
-  const counts = useMemo(() => countRows(csv), [csv]);
-  const allScored = counts.rows > 0 && counts.rows === counts.scored;
+  const info = useMemo(() => inspect(csv), [csv]);
+  const typed = sequence.replace(/\s/g, '').toUpperCase().replace(/^>.*$/m, '');
+  const letters = (typed || info.embedded);
+  const allScored = info.rows > 0 && info.blank === 0;
+  const seqBad = letters && !AMINO.test(letters);
+  const problems: string[] = [];
+  if (csv && !info.columns) problems.push('The file needs two columns named "mutations" and "score".');
+  if (csv && info.columns && info.scored < MIN) problems.push(`At least ${MIN} rows need a score. This file has ${info.scored}.`);
+  if (csv && info.columns && info.rows > 3000) problems.push('The file has more than 3,000 variants.');
+  if (csv && !letters) problems.push('Add the starting sequence.');
+  if (seqBad) problems.push('The sequence has letters that are not the 20 standard amino acids.');
+  if (letters.length > 1000) problems.push('The sequence is longer than 1,000 letters.');
+  if (allScored && simulate && start >= info.rows) problems.push('Start with fewer measured variants than the file has.');
+  if (goalOn && goalText.trim() && !goal) problems.push('Review the goal before creating the project, or clear it.');
+  if (allScored && !simulate) problems.push('Every row has a score. Turn on "Simulate a lab" or blank the scores you have not measured.');
+  const ready = !!csv && !!name.trim() && problems.length === 0;
 
-  async function readFile(file: File | undefined) {
+  async function read(file: File | undefined) {
     if (!file) return;
-    const text = await file.text();
-    setCsv(text);
+    if (file.size > 2_000_000) { setError('That file is larger than 2 MB.'); return; }
+    setError('');
+    setCsv(await file.text());
+    setFileName(file.name);
     if (!name) setName(file.name.replace(/\.[^.]+$/, ''));
   }
 
   async function compile() {
     setGoalBusy(true);
     setError('');
-    try {
-      setGoal(await api<Goal>('/api/goals', { method: 'POST', body: JSON.stringify({ goal: goalText }) }));
-    } catch (e) {
-      setGoal(null);
-      setError((e as Error).message);
-    } finally {
-      setGoalBusy(false);
-    }
+    try { setGoal(await api<Goal>('/api/goals', { method: 'POST', body: JSON.stringify({ goal: goalText }) })); }
+    catch (e) { setGoal(null); setError((e as Error).message); }
+    finally { setGoalBusy(false); }
   }
 
   async function submit(event: React.FormEvent) {
@@ -57,11 +93,9 @@ export default function NewProject() {
     try {
       const made = await api<{ id: string }>('/api/projects', {
         method: 'POST',
-        body: JSON.stringify({
-          name, sequence, csv, hide_scores: hide && allScored ? start : null,
-          goal_id: goal?.id ?? null, goal_sha256: goal?.sha256 ?? null,
-        }),
+        body: JSON.stringify({ name, sequence: typed, csv, hide_scores: allScored && simulate ? start : null, goal_id: goal?.id ?? null, goal_sha256: goal?.sha256 ?? null }),
       });
+      try { localStorage.removeItem(DRAFT); } catch { /* storage unavailable */ }
       router.push(`/app/${made.id}`);
     } catch (e) {
       setError((e as Error).message);
@@ -70,50 +104,82 @@ export default function NewProject() {
   }
 
   return (
-    <>
-      <div className="w-head"><h1>New project</h1></div>
-      <form className="w-form" onSubmit={submit}>
-        <label className="w-field"><span>Name</span>
-          <input className="w-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
-        </label>
+    <div className="w-enter" style={{ display: 'grid', gap: 'clamp(1.25rem, 2.5vw, 2rem)' }}>
+      <div><p className="w-crumb"><Link href="/app">Projects</Link> / New</p><h1>New project</h1><p className="w-sub" style={{ marginTop: '0.5rem', maxWidth: '60ch' }}>Your file stays on this computer. CERA looks for variants with higher scores, so the score must be a measure where more is better. Only goal text, if you review one, is sent to Google.</p></div>
+      {restored && <p className="w-note" role="status">Restored your unfinished draft. <button className="w-sort" onClick={() => { try { localStorage.removeItem(DRAFT); } catch { /* storage unavailable */ } setName(''); setSequence(''); setGoalText(''); setCsv(''); setFileName(''); setGoal(null); setRestored(false); }}>Start over</button></p>}
+      <div className="w-new">
+        <form className="w-form" onSubmit={submit} noValidate>
+          <section className="w-fs" style={{ ['--i' as string]: 0 }}>
+            <div className="w-fs-head"><span>1</span><h2>Name</h2></div>
+            <input className="w-input" aria-label="Project name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="For example: Amylase round 1" />
+          </section>
 
-        <div className="w-field">
-          <label htmlFor="file">Variants file (CSV)</label>
-          <input id="file" className="w-input" type="file" accept=".csv,text/csv,text/plain" aria-describedby="file-hint" onChange={(e) => readFile(e.target.files?.[0])} />
-          <span id="file-hint" className="w-hint">Two columns: <code>mutations</code> and <code>score</code>. Leave the score blank for variants you have not measured. Changes look like <code>A12G</code>, joined with a colon: <code>A12G:L40V</code>. At least 10 rows need a score. <a className="inline" href={`${API}/api/examples/ired/file`}>Download an example file</a>; it also shows how to carry the starting sequence in the file.</span>
-        </div>
+          <section className="w-fs" style={{ ['--i' as string]: 1 }}>
+            <div className="w-fs-head"><span>2</span><h2>Variants file</h2></div>
+            <label className="w-drop" data-over={over} data-ok={!!csv && info.columns} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); read(e.dataTransfer.files[0]); }}>
+              <input type="file" accept=".csv,text/csv,text/plain" aria-label="Variants file" onChange={(e) => read(e.target.files?.[0])} />
+              <Sheet />
+              <b>{fileName || 'Drop a CSV here, or choose one'}</b>
+              <span className="w-hint">{csv ? 'Choose another file to replace it.' : 'Columns: mutations and score. Up to 3,000 variants.'}</span>
+            </label>
+            {csv && (
+              <div className="w-chips" aria-live="polite">
+                <span className="w-chip">{info.rows} variants</span>
+                <span className={`w-chip ${info.scored >= MIN ? 'ok' : 'bad'}`}>{info.scored} with a score</span>
+                <span className="w-chip">{info.blank} to pick from</span>
+              </div>
+            )}
+            {allScored && (
+              <div className="w-safer-note" style={{ display: 'grid', gap: '0.6rem' }}>
+                <label className="w-check"><input type="checkbox" checked={simulate} onChange={(e) => setSimulate(e.target.checked)} />Simulate a lab</label>
+                <span>Every row has a score, so CERA can play the lab: it shows only the first measured variants and reveals the rest when you ask.</span>
+                {simulate && <label className="w-field"><span>Measured at the start</span><input className="w-input num" type="number" min={MIN} max={info.rows - 1} value={start} onChange={(e) => setStart(Number(e.target.value))} /></label>}
+              </div>
+            )}
+          </section>
 
-        <label className="w-field"><span>Starting sequence</span>
-          <textarea className="w-input" value={sequence} onChange={(e) => setSequence(e.target.value)} placeholder="Paste the sequence, or leave empty if the file has a # sequence: line" spellCheck={false} />
-        </label>
+          <section className="w-fs" style={{ ['--i' as string]: 2 }}>
+            <div className="w-fs-head"><span>3</span><h2>Starting sequence</h2></div>
+            {info.embedded && !typed ? (
+              <div className="w-chips"><span className="w-chip ok">Found in the file, {info.embedded.length} letters</span></div>
+            ) : (
+              <textarea className="w-input" aria-label="Starting sequence" aria-invalid={!!seqBad} value={sequence} onChange={(e) => setSequence(e.target.value)} placeholder="Paste the sequence, one letter per amino acid" spellCheck={false} />
+            )}
+            {typed && <p className="w-hint">{typed.length} letters</p>}
+          </section>
 
-        {csv && <p className="w-note">{counts.rows} variants read, {counts.scored} with a score.</p>}
+          {goalOn && (
+            <section className="w-fs" style={{ ['--i' as string]: 3 }}>
+              <details>
+                <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Describe a goal (optional)</summary>
+                <div className="w-field" style={{ marginTop: '0.9rem' }}>
+                  <textarea className="w-input" aria-label="Goal" style={{ fontFamily: 'var(--f-text)', fontSize: '1rem' }} value={goalText} onChange={(e) => { setGoalText(e.target.value); setGoal(null); }} maxLength={1000} placeholder="For example: prefer variants with few changes and avoid risky guesses." />
+                  <span className="w-hint">The text goes to Google Gemini and may be billed. It only changes conservative scoring. Change the text and you must review it again.</span>
+                  <div className="w-actions"><button type="button" className="w-btn quiet small" onClick={compile} disabled={goalBusy || !goalText.trim()}>{goalBusy ? <><span className="spin" />Reading</> : 'Review goal'}</button></div>
+                  {goal && <p className="w-safer-note">Conservative scoring will weigh doubt at {goal.specification.terms.uncertainty_penalty.weight}, distance from measured variants at {goal.specification.terms.distance_penalty.weight} and variety at {goal.specification.terms.diversity_bonus.weight}, and skip variants with more than {goal.specification.hard_constraints.max_mutations} changes.</p>}
+                </div>
+              </details>
+            </section>
+          )}
 
-        {allScored && (
-          <div className="w-card white">
-            <label className="w-check"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} /><span>Simulate a lab: hide most scores</span></label>
-            <p className="w-hint">Every row has a score, so CERA can pretend to be the lab. It shows you only the first {start} and reveals the rest when you ask.</p>
-            {hide && <label className="w-field"><span>Measured at the start</span><input className="w-input num" type="number" min={10} max={Math.max(10, counts.rows - 1)} value={start} onChange={(e) => setStart(Number(e.target.value))} /></label>}
-          </div>
-        )}
+          {problems.length > 0 && <ul className="w-err" role="alert" style={{ margin: 0, listStyle: 'none', display: 'grid' }}>{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+          {error && <p className="w-err" role="alert">{error}</p>}
+          <div className="w-actions"><button className="w-btn" disabled={!ready || busy}>{busy ? <><span className="spin" />Saving</> : 'Create project'}</button>{!csv && <span className="w-hint">Add a file to continue.</span>}</div>
+        </form>
 
-        {goalOn && (
-          <details className="w-details">
-            <summary>Describe a goal (optional)</summary>
-            <div className="w-field">
-              <textarea className="w-input" style={{ fontFamily: 'var(--f-text)', fontSize: '1rem' }} value={goalText} onChange={(e) => setGoalText(e.target.value)} maxLength={1000} placeholder="For example: prefer variants with few changes, and avoid risky guesses." />
-              <span className="w-hint">Your text is sent to Google Gemini. It only adjusts safer scoring. Review the result before you use it.</span>
-              <div className="w-actions"><button type="button" className="w-btn quiet small" onClick={compile} disabled={goalBusy || !goalText.trim()}>{goalBusy ? 'Reading your goal…' : 'Review goal'}</button></div>
-              {goal && (
-                <p className="w-note">Safer scoring will weigh doubt at {goal.specification.terms.uncertainty_penalty.weight}, distance from measured variants at {goal.specification.terms.distance_penalty.weight} and variety at {goal.specification.terms.diversity_bonus.weight}. It will skip variants with more than {goal.specification.hard_constraints.max_mutations} changes.</p>
-              )}
-            </div>
-          </details>
-        )}
-
-        {error && <p className="w-err" role="alert">{error}</p>}
-        <div className="w-actions"><button className="w-btn" disabled={busy || !csv || !name.trim()}>{busy ? 'Saving…' : 'Create project'}</button></div>
-      </form>
-    </>
+        <aside className="w-side-card" aria-label="File format">
+          <h2 style={{ fontSize: '1.5rem' }}>What the file looks like</h2>
+          <pre><span className="h">mutations,score</span>{'\nA12G,0.82\nL40V,0.41\nA12G:L40V,0.97\nK55R,'}<span className="blank">blank</span>{'\nD90E,'}<span className="blank">blank</span></pre>
+          <ul>
+            <li>A change is letter, position, letter. Positions count from 1.</li>
+            <li>Join several changes with a colon.</li>
+            <li>Higher scores are better.</li>
+            <li>Blank scores are the variants CERA can pick from.</li>
+            <li>The starting sequence can be the first line: <code># sequence: MKT...</code></li>
+          </ul>
+          <a href={`${API}/api/examples/ired/file`}>Download an example file</a>
+        </aside>
+      </div>
+    </div>
   );
 }
