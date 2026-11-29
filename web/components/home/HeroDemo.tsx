@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import StatusIcon from '@/components/StatusIcon';
 
 type Row = { key: string; lo: number; hi: number; mean: number; result: number };
 
@@ -46,7 +47,7 @@ export default function HeroDemo() {
       ))}
       <div className="demo-foot">
         <span>{visible ? `${inside} of ${visible} inside the range` : 'Waiting for results'}</span>
-        <span className={`pill ${verdict}`} data-hidden={!done}>{label}</span>
+        <span className={`pill ${verdict}`} data-hidden={!done}><StatusIcon status={verdict} />{label}</span>
       </div>
     </div>
   );

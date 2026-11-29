@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import StatusIcon from '@/components/StatusIcon';
 import Gauge from '@/components/work/Gauge';
 
 const rank = (v: number[]) => { const order = v.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]); const r = Array(v.length).fill(0); order.forEach(([, i], k) => { r[i] = k; }); return r; };
@@ -63,14 +64,14 @@ export function WatchDemo() {
       </div>
       <div className="watch-out" aria-live="polite">
         <Gauge inside={inside} n={rows.length} needed={5} />
-        <div><span className={`pill ${status}`}>{label}</span><p className="w-hint">{inside} of {rows.length} inside the range, rank correlation {rho.toFixed(2)}.</p></div>
+        <div><span className={`pill ${status}`}><StatusIcon status={status} />{label}</span><p className="w-hint">{inside} of {rows.length} inside the range, rank correlation {rho.toFixed(2)}.</p></div>
       </div>
       <p className="w-hint">Simulated results, the same cut-offs as the app: 75% inside and rank 0.2 for Holding up, 50% for Drifting.</p>
     </div>
   );
 }
 
-export function ExampleButton({ className = 'btn' }: { className?: string }) {
+export function ExampleButton({ className = 'btn-range' }: { className?: string }) {
   const router = useRouter();
   const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -86,7 +87,7 @@ export function ExampleButton({ className = 'btn' }: { className?: string }) {
   }
   return (
     <span style={{ display: 'inline-grid', gap: '0.5rem' }}>
-      <button className={className} onClick={open} disabled={state === 'busy'} data-magnetic>{state === 'busy' ? 'Opening an example…' : <>Open an example project <span className="arrow">→</span></>}</button>
+      <button className={className} onClick={open} disabled={state === 'busy'}>{state === 'busy' ? 'Opening an example…' : <>Open an example protein <span className="rb" aria-hidden="true"><i /><b /></span></>}</button>
       {state === 'error' && <span role="alert" className="ex-error">{message} Start both servers with <code>make up</code>.</span>}
     </span>
   );

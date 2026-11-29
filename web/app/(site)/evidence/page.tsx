@@ -1,3 +1,4 @@
+import { Flask, Warning } from '@phosphor-icons/react/ssr';
 import ScenePreset from '@/components/ScenePreset';
 import data from '@/data/evidence.json';
 
@@ -42,7 +43,6 @@ export default function Evidence() {
       <ScenePreset name="evidence" />
       <section className="chapter split ch-ink" data-tone="dark">
         <div>
-          <p className="kicker" style={{ color: 'var(--chart)' }}>Evidence report</p>
           <h1 className="ch-title" data-split>What was tested, and what was not.</h1>
           <p className="ch-lead" data-rise>Numbers are copied from saved study records. All of them replay public lab data, and every result says whether it is exploratory.</p>
         </div>
@@ -57,7 +57,6 @@ export default function Evidence() {
 
       <section className="chapter ch-sage" data-tone="light" style={{ alignContent: 'start' }}>
         <div className="wrap" style={{ padding: 0 }}>
-          <p className="kicker"><b>{data.findings.length}</b>Results in full</p>
           <h2 className="ch-title" data-split style={{ fontSize: 'clamp(2.4rem, min(5vw, 8vh), 5rem)' }}>Every result, one line each.</h2>
           <div className="ev-rows" data-rise>
             {data.findings.map((f) => (
@@ -67,7 +66,6 @@ export default function Evidence() {
                   <dl className="ev-meta"><div><dt>Metric</dt><dd>{f.metric}</dd></div><div><dt>Sample</dt><dd>{f.n}</dd></div><div><dt>Compared with</dt><dd>{f.baseline}</dd></div></dl>
                   <Chart f={f} />
                   <p>{f.note}</p>
-                  <p className="ev-rec">Record: <code>{f.record}</code></p>
                 </div>
               </details>
             ))}
@@ -77,13 +75,12 @@ export default function Evidence() {
 
       <section className="chapter split ch-cream" data-tone="light">
         <div>
-          <p className="kicker" style={{ color: 'var(--vermilion)' }}>Limits</p>
           <h2 className="ch-title" data-split>What this does not show.</h2>
-          <p className="ch-lead" data-rise>Reproduce any number with <code>make test</code> and the records in <code>output/</code>. The write-up is <code>docs/overview/status_and_results.md</code>.</p>
+          <p className="ch-lead" data-rise>Every figure comes from a recorded replay of public lab measurements, not a new experiment.</p>
         </div>
         <div className="ev-limits" data-rise>
-          <article><h3>Not yet tested</h3><ul>{data.missing.map((m) => <li key={m}>{m}</li>)}</ul></article>
-          <article><h3>Read with care</h3><ul>{data.limits.map((m) => <li key={m}>{m}</li>)}</ul></article>
+          <article className="todo"><header><span className="lim-icon"><Flask size={22} weight="duotone" aria-hidden="true" /></span><h3>Not yet tested</h3></header><ul>{data.missing.map((m) => <li key={m}>{m}</li>)}</ul></article>
+          <article className="care"><header><span className="lim-icon"><Warning size={22} weight="duotone" aria-hidden="true" /></span><h3>Read with care</h3></header><ul>{data.limits.map((m) => <li key={m}>{m}</li>)}</ul></article>
         </div>
       </section>
     </>

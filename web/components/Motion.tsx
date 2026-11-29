@@ -17,7 +17,6 @@ export default function Motion() {
       smooth.lenis?.scrollTo(0, { immediate: true });
       const root = document.documentElement;
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const fine = window.matchMedia('(pointer: fine)').matches;
       const all = <T extends HTMLElement>(s: string) => gsap.utils.toArray<T>(s);
 
       const tones = all('[data-tone]');
@@ -70,19 +69,6 @@ export default function Motion() {
           scrollTrigger: { trigger: el.parentElement ?? el, start: 'top bottom', end: 'bottom top', scrub: 1 },
         }),
       );
-
-      if (fine) {
-        all('[data-magnetic]').forEach((el) => {
-          const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
-          const y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
-          el.addEventListener('pointermove', (e) => {
-            const r = el.getBoundingClientRect();
-            x((e.clientX - r.left - r.width / 2) * 0.22);
-            y((e.clientY - r.top - r.height / 2) * 0.3);
-          });
-          el.addEventListener('pointerleave', () => { x(0); y(0); });
-        });
-      }
 
       document.fonts?.ready.then(() => ScrollTrigger.refresh());
     },
