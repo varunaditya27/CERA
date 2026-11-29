@@ -26,7 +26,7 @@ export default function PageTransition() {
       const a = (e.target as Element).closest?.('a');
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
       const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin || url.pathname === location.pathname || reduced()) return;
+      if (url.origin !== location.origin || url.pathname === location.pathname || (url.pathname.startsWith('/app') && location.pathname.startsWith('/app')) || reduced()) return;
       e.preventDefault();
       if (busy.current || !curtain.current) return;
       busy.current = true;
@@ -38,5 +38,5 @@ export default function PageTransition() {
     return () => document.removeEventListener('click', onClick, true);
   }, [router]);
 
-  return <div ref={curtain} className="curtain" aria-hidden="true"><Mark size={56} /></div>;
+  return <div ref={curtain} className="curtain" aria-hidden="true"><Mark /></div>;
 }

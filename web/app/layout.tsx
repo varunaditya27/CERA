@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Gloock, Schibsted_Grotesk } from 'next/font/google';
 import Nav from '@/components/Nav';
+import SmoothScroll from '@/components/SmoothScroll';
+import CommandPalette from '@/components/CommandPalette';
 import PageTransition from '@/components/PageTransition';
 import './globals.css';
 import './work.css';
@@ -20,8 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${display.variable} ${text.variable}`} data-nav="dark">
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        <SmoothScroll />
         <Nav />
         {children}
+        <CommandPalette />
         <PageTransition />
       </body>
     </html>
