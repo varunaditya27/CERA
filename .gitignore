@@ -1,6 +1,7 @@
-frontend/node_modules/
-frontend/.next/
-frontend/next-env.d.ts
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+output/projects/
 __pycache__/
 *.py[cod]
 .venv/
