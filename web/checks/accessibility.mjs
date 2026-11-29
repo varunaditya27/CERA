@@ -5,7 +5,7 @@ import axe from 'axe-core';
 
 const base = process.env.CERA_WEB_URL ?? 'http://127.0.0.1:3000';
 const id = process.env.PROJECT_ID;
-const routes = ['/', '/evidence', '/app', '/app/new', ...(id ? ['', '?view=rounds', '?view=diagnostics', '?view=explorer', '?view=explorer&mode=3d'].map((q) => `/app/${id}${q}`) : []), '/no-such-page'];
+const routes = ['/', '/evidence', '/app', '/new', ...(id ? ['', '?view=rounds', '?view=diagnostics', '?view=explorer', '?view=explorer&mode=3d'].map((q) => `/app/${id}${q}`) : []), '/no-such-page'];
 const sizes = { desktop: { width: 1440, height: 900 }, ultrawide: { width: 2560, height: 1200 } };
 const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
@@ -29,7 +29,7 @@ for (const [label, viewport] of Object.entries(sizes)) {
 }
 
 const page = await (await browser.newContext({ viewport: sizes.desktop })).newPage();
-await page.goto(base + '/app/new', { waitUntil: 'networkidle' });
+await page.goto(base + '/new', { waitUntil: 'networkidle' });
 for (let i = 0; i < 12; i++) {
   await page.keyboard.press('Tab');
   const stop = await page.evaluate(() => {

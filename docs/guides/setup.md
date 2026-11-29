@@ -36,7 +36,7 @@ python3 -m venv .venv
 
 In a second terminal, run `cd web && npm ci && npm run build && npm run start`, then visit `http://127.0.0.1:3000`. The web app reads the API at `http://127.0.0.1:8000`. Set `NEXT_PUBLIC_CERA_API` at build time for a different API address. API documentation is at `http://127.0.0.1:8000/docs`. Dataset counts come from the local CSV files.
 
-The web app has the landing page (`/`), the Evidence page (`/evidence`) and the working app (`/app`, `/app/new`, `/app/<project>`); see the [web workspace guide](web_workspace.md). Reading new sequences needs the research and embedding requirements and a CUDA GPU.
+The web app has the landing page (`/`), the Evidence page (`/evidence`) and the working app (`/app`, `/new`, `/app/<project>`); see the [web workspace guide](web_workspace.md). Reading new sequences needs the research and embedding requirements and a CUDA GPU.
 
 ### CPU-only install
 

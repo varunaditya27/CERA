@@ -21,9 +21,9 @@ page.on('pageerror', (e) => errors.push(e.message));
 
 // 1. landing -> open an example in one click
 await page.goto(WEB + '/', { waitUntil: 'networkidle' });
-const ctaVisible = await page.getByRole('button', { name: /Open an example project/ }).isVisible();
+const ctaVisible = await page.getByRole('button', { name: /Open an example protein/ }).isVisible();
 check('landing shows the example button above the fold', ctaVisible);
-await page.getByRole('button', { name: /Open an example project/ }).click();
+await page.getByRole('button', { name: /Open an example protein/ }).click();
 await page.waitForURL(/\/app\/[0-9a-f]{12}/, { timeout: 15000 });
 const exampleId = page.url().match(/app\/([0-9a-f]{12})/)[1];
 await page.getByRole('navigation', { name: 'Project views' }).waitFor({ timeout: 90000 });
@@ -82,12 +82,12 @@ check('the rest of a round can be added later', (await get(`/api/projects/${real
 check('a bad number blocks saving', await (async () => { await field(picks[7]).fill('abc'); return page.getByRole('button', { name: /^Save/ }).isDisabled(); })());
 
 // 5. upload form: bad file is explained, draft survives a reload
-await page.goto(WEB + '/app/new', { waitUntil: 'networkidle' });
+await page.goto(WEB + '/new', { waitUntil: 'networkidle' });
 await page.locator('input[type=file]').setInputFiles({ name: 'bad.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
 check('a file without the right columns is explained', await page.getByText('needs two columns').waitFor({ timeout: 4000 }).then(() => true, () => false));
-await page.getByLabel('Project name').fill('keep me');
+await page.getByLabel('Protein name').fill('keep me');
 await page.reload({ waitUntil: 'networkidle' });
-check('an unfinished new-project draft is restored', (await page.getByLabel('Project name').inputValue()) === 'keep me');
+check('an unfinished new-project draft is restored', (await page.getByLabel('Protein name').inputValue()) === 'keep me');
 await page.evaluate(() => localStorage.removeItem('cera-new-project'));
 
 // 6. failure recovery: backend unreachable, then back
@@ -100,12 +100,16 @@ await page.getByRole('button', { name: 'Try again' }).click();
 await page.getByRole('navigation', { name: 'Project views' }).waitFor();
 check('retry recovers without a reload', true);
 await page.goto(`${WEB}/app/000000000000`, { waitUntil: 'networkidle' });
-check('an unknown project says so', await page.getByText('Project not found').isVisible());
+check('an unknown project says so', await page.getByText('Protein not found').isVisible());
 
 // 7. delete
 await page.goto(`${WEB}/app/${real.id}`, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: 'Delete', exact: true }).first().click();
-await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+const hold = page.getByRole('button', { name: 'Hold to delete' });
+const box = await hold.boundingBox();
+await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+await page.mouse.down();
+await page.waitForTimeout(1500);
+await page.mouse.up();
 await page.waitForURL(/\/app$/);
 check('delete removes the project', (await fetch(`${API}/api/projects/${real.id}`)).status === 404);
 await fetch(`${API}/api/projects/${exampleId}`, { method: 'DELETE' });
