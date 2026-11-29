@@ -1,0 +1,8 @@
+final regret (lower is better) / top-1% recall after 100 measurements
+amylase        zeroshot: 0.000/0.03  aug_ucb: 0.078/0.09  gp_greedy: 0.115/0.06  gp_ucb: 0.097/0.08  gp_ei: 0.063/0.11  gp_ts: 0.085/0.08  stack_greedy: 0.042/0.11  stack_ucb: 0.033/0.12
+ired           zeroshot: 0.496/0.01  aug_ucb: 0.445/0.06  gp_greedy: 0.323/0.09  gp_ucb: 0.353/0.08  gp_ei: 0.352/0.04  gp_ts: 0.442/0.04  stack_greedy: 0.295/0.09  stack_ucb: 0.350/0.11
+hydro-P06241   zeroshot: 0.032/0.14  aug_ucb: 0.029/0.36  gp_greedy: 0.003/0.40  gp_ucb: 0.006/0.39  gp_ei: 0.010/0.39  gp_ts: 0.020/0.35  stack_greedy: 0.016/0.37  stack_ucb: 0.010/0.40
+hydro-P01053   zeroshot: 0.000/0.50  aug_ucb: 0.000/0.79  gp_greedy: 0.000/0.84  gp_ucb: 0.000/0.84  gp_ei: 0.000/0.75  gp_ts: 0.000/0.79  stack_greedy: 0.000/0.82  stack_ucb: 0.000/0.81
+hydro-P0A9X9   zeroshot: 0.000/0.18  aug_ucb: 0.323/0.21  gp_greedy: 0.148/0.28  gp_ucb: 0.049/0.28  gp_ei: 0.000/0.21  gp_ts: 0.000/0.21  stack_greedy: 0.305/0.23  stack_ucb: 0.148/0.26
+gfp            zeroshot: 0.333/0.00  aug_ucb: 0.265/0.03  gp_greedy: 0.259/0.03  gp_ucb: 0.278/0.03  gp_ei: 0.244/0.03  gp_ts: 0.332/0.01  stack_greedy: 0.288/0.03  stack_ucb: 0.253/0.04
+mean           zeroshot: 0.144/0.14  aug_ucb: 0.190/0.26  gp_greedy: 0.141/0.28  gp_ucb: 0.131/0.28  gp_ei: 0.112/0.26  gp_ts: 0.146/0.25  stack_greedy: 0.158/0.27  stack_ucb: 0.132/0.29

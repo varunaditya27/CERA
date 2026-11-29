@@ -1,0 +1,12 @@
+final regret (lower is better) / top-1% recall after 100 measurements
+amylase        zeroshot: 0.000/0.03  aug_ucb: 0.039/0.13  gp_greedy: 0.057/0.08  gp_ucb: 0.032/0.08  gp_ei: 0.065/0.08
+ired           zeroshot: 0.496/0.02  aug_ucb: 0.377/0.12  gp_greedy: 0.197/0.13  gp_ucb: 0.460/0.06  gp_ei: 0.468/0.02
+hydro-P06241   zeroshot: 0.032/0.14  aug_ucb: 0.003/0.44  gp_greedy: 0.000/0.45  gp_ucb: 0.000/0.45  gp_ei: 0.003/0.41
+hydro-P01053   zeroshot: 0.000/0.52  aug_ucb: 0.000/0.85  gp_greedy: 0.000/0.87  gp_ucb: 0.000/0.86  gp_ei: 0.000/0.77
+hydro-P0A9X9   zeroshot: 0.000/0.19  aug_ucb: 0.000/0.27  gp_greedy: 0.000/0.30  gp_ucb: 0.000/0.26  gp_ei: 0.000/0.21
+gfp            zeroshot: 0.355/0.00  aug_ucb: 0.302/0.02  gp_greedy: 0.250/0.02  gp_ucb: 0.163/0.05  gp_ei: 0.190/0.02
+zeroshot minus aug_ucb: mean regret +0.027 (95% CI +0.016 to +0.038); better 12, tied 58, worse 50 of 120
+gp_greedy minus aug_ucb: mean regret -0.036 (95% CI -0.054 to -0.019); better 35, tied 74, worse 11 of 120
+gp_ucb minus aug_ucb: mean regret -0.011 (95% CI -0.025 to +0.004); better 24, tied 74, worse 22 of 120
+gp_ei minus aug_ucb: mean regret +0.001 (95% CI -0.014 to +0.016); better 25, tied 68, worse 27 of 120
+mean           zeroshot: 0.147/0.15  aug_ucb: 0.120/0.31  gp_greedy: 0.084/0.31  gp_ucb: 0.109/0.29  gp_ei: 0.121/0.25

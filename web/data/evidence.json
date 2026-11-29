@@ -1,0 +1,65 @@
+{
+  "updated": "2026-11-22",
+  "source": "docs/overview/status_and_results.md",
+  "findings": [
+    {
+      "id": "gp-vs-ridge", "kind": "split", "status": "Exploratory",
+      "title": "Picking by guess plus doubt, against a traditional ridge search",
+      "metric": "Higher best score found", "n": "50 matched searches", "baseline": "Traditional ridge search",
+      "values": { "better": 32, "same": 16, "worse": 2 },
+      "note": "The gains are on imine reductase and hydrophobic-core protein P0A9X9. On alpha amylase the fixed reward did better. The design was chosen on the same proteins, so this is not a held-out test.",
+      "record": "docs/studies/predictor/gaussian_process.md"
+    },
+    {
+      "id": "gp-vs-default", "kind": "split", "status": "Exploratory",
+      "title": "The same picking rule, against the previous default",
+      "metric": "Higher best score found", "n": "50 matched searches", "baseline": "Language-model predictor with a fixed reward",
+      "values": { "better": 19, "same": 23, "worse": 8 },
+      "note": "Same limits as above.",
+      "record": "docs/studies/predictor/gaussian_process.md"
+    },
+    {
+      "id": "rank", "kind": "pair", "status": "Exploratory",
+      "title": "Language-model features rank unseen variants better",
+      "metric": "Average rank correlation on held-out variants (1 is a perfect match)", "n": "96 labelled variants, six proteins", "baseline": "Five-ridge predictor",
+      "values": { "Before": 0.4, "Now": 0.56 },
+      "note": "Rank correlation compares the order of the guesses with the order of the measured scores.",
+      "record": "docs/studies/predictor/augmented_predictor.md"
+    },
+    {
+      "id": "coverage-shift", "kind": "bars", "status": "Completed study, development data",
+      "title": "Likely ranges fail when the data shifts",
+      "metric": "Median share of results inside the predicted range", "n": "10 starts per protein", "baseline": "Five-ridge predictor",
+      "values": { "Imine reductase": 90.0, "Hydrophobic core, protein 1": 0.0, "Hydrophobic core, protein 2": 11.7, "Hydrophobic core, protein 3": 10.6 },
+      "note": "Medians over ten starts, not formal coverage guarantees. The hydrophobic-core split is derived from scores, and the study excludes variants above four substitutions. This is the failure Watch is built to catch.",
+      "record": "docs/studies/hybrid/heldout_shift_prediction.md"
+    },
+    {
+      "id": "repair", "kind": "split", "status": "Completed study, negative result",
+      "title": "Automatic repair rarely beat fixed scoring",
+      "metric": "Best score at each method's stop", "n": "40 paired starts, 360 runs, four proteins", "baseline": "Fixed reward",
+      "values": { "better": 0, "same": 35, "worse": 5 },
+      "note": "Repair stopped early after failed checks in 35 runs, while fixed scoring used its full budget of 100 measurements. Most of the difference comes from stopping early, and the study does not show that repair helps.",
+      "record": "docs/studies/multiprotein/four_protein_findings.md"
+    },
+    {
+      "id": "repair-nostop", "kind": "split", "status": "Exploratory, declared hypotheses",
+      "title": "Repair without early stopping",
+      "metric": "Best score against fixed scoring", "n": "80 starts (40 reused, 40 new)", "baseline": "Fixed reward",
+      "values": { "better": 4, "same": 74, "worse": 2 },
+      "note": "The earlier deficits come mostly from stopping early. The replication held for two of three hypotheses.",
+      "record": "docs/studies/repair/repair_without_stopping.md"
+    }
+  ],
+  "missing": [
+    "Lab validation of the Watch verdicts, and of the cut-offs they use.",
+    "A clean estimate of what repair adds beyond fixed scoring.",
+    "A test-only study on data that shifts across a real sequence of experiments.",
+    "Evidence that conservative scoring is safer in any biological sense. It is not claimed."
+  ],
+  "limits": [
+    "Every result replays public lab measurements. No new experiments were run.",
+    "Selection and tuning used the same proteins in several studies, so exploratory results are not confirmations.",
+    "Likely ranges assume the model is roughly right; in a very different region of protein space they can be too narrow."
+  ]
+}

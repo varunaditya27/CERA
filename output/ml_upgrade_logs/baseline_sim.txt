@@ -1,0 +1,8 @@
+final regret (lower is better) / top-1% recall after 100 measurements
+amylase        random: 0.155/0.04  zeroshot: 0.000/0.03  onehot: 0.132/0.11  esm_rf: 0.140/0.10  aug: 0.076/0.09  aug_ucb: 0.075/0.09
+ired           random: 0.426/0.01  zeroshot: 0.496/0.01  onehot: 0.445/0.05  esm_rf: 0.483/0.03  aug: 0.423/0.07  aug_ucb: 0.450/0.06
+hydro-P06241   random: 0.181/0.01  zeroshot: 0.032/0.14  onehot: 0.005/0.28  esm_rf: 0.031/0.29  aug: 0.038/0.34  aug_ucb: 0.033/0.35
+hydro-P01053   random: 0.153/0.02  zeroshot: 0.000/0.50  onehot: 0.058/0.48  esm_rf: 0.000/0.72  aug: 0.000/0.79  aug_ucb: 0.000/0.79
+hydro-P0A9X9   random: 0.577/0.01  zeroshot: 0.000/0.18  onehot: 0.499/0.18  esm_rf: 0.491/0.18  aug: 0.487/0.20  aug_ucb: 0.351/0.21
+gfp            random: 0.292/0.01  zeroshot: 0.337/0.00  onehot: 0.255/0.02  esm_rf: 0.166/0.05  aug: 0.270/0.03  aug_ucb: 0.255/0.04
+mean           random: 0.297/0.02  zeroshot: 0.144/0.14  onehot: 0.232/0.19  esm_rf: 0.219/0.23  aug: 0.216/0.25  aug_ucb: 0.194/0.26

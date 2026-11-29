@@ -1,0 +1,48 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 62.39it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1981.39it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:28, 18.19it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 597.67it/s]
+A0A192B1T2_9HIV1_Haddox_2018 5000 852 455s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:11, 46.24it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1443.60it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 60.49it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1853.50it/s]
+A0A2Z5U3Z0_9INFA_Doud_2016 5000 565 285s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:09, 55.78it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1734.22it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:09, 55.20it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1741.35it/s]
+A0A2Z5U3Z0_9INFA_Wu_2014 2350 565 138s
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 60.18it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1834.66it/s]
+Loading weights:   0%|          | 0/539 [00:00<?, ?it/s]Loading weights:   3%|▎         | 16/539 [00:00<00:08, 62.49it/s]Loading weights: 100%|██████████| 539/539 [00:00<00:00, 1885.45it/s]
+[W1128 12:17:07.354820643 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 20971520 bytes (free: 10485760, total: 8177909760).
+[W1128 12:17:07.355484646 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 20971520 bytes (free: 14680064, total: 8177909760).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/varun/Projects/CERA/scripts/ml_upgrade/external/extract.py", line 61, in <module>
+    main(sys.argv[1].split(',') if len(sys.argv) > 1 else json.load(ASSAYS.open())['assays'])
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/varun/Projects/CERA/scripts/ml_upgrade/external/extract.py", line 50, in main
+    logp = profile(reference)
+  File "/home/varun/Projects/CERA/scripts/ml_upgrade/external/extract.py", line 30, in profile
+    model = EsmForMaskedLM.from_pretrained(MODEL, dtype=torch.bfloat16).cuda().eval()
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/varun/.local/lib/python3.14/site-packages/transformers/modeling_utils.py", line 3707, in cuda
+    return super().cuda(*args, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/varun/.local/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1098, in cuda
+    return self._apply(lambda t: t.cuda(device))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/varun/.local/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  File "/home/varun/.local/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  File "/home/varun/.local/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  [Previous line repeated 4 more times]
+  File "/home/varun/.local/lib/python3.14/site-packages/torch/nn/modules/module.py", line 966, in _apply
+    param_applied = fn(param)
+  File "/home/varun/.local/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1098, in <lambda>
+    return self._apply(lambda t: t.cuda(device))
+                                 ~~~~~~^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 7.62 GiB of which 14.00 MiB is free. Process 2197 has 6.55 MiB memory in use. Including non-PyTorch memory, this process has 7.56 GiB memory in use. Of the allocated memory 6.85 GiB is allocated by PyTorch, and 611.90 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

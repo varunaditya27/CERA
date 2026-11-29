@@ -1,6 +1,7 @@
-frontend/node_modules/
-frontend/.next/
-frontend/next-env.d.ts
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+output/projects/
 __pycache__/
 *.py[cod]
 .venv/
@@ -10,3 +11,14 @@ __pycache__/
 .playwright-cli/
 
 *.tsbuildinfo
+/output/packages/CERA-submission-review.zip
+
+.DS_Store
+output/web_runs/
+output/web_goals/
+.hallmark/
+.taste-skill/
+output/variant_features/*.npz
+output/demo_backup/
+.run/
+web/checks/shots/
