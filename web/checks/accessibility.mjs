@@ -16,6 +16,7 @@ for (const [label, viewport] of Object.entries(sizes)) {
   const page = await (await browser.newContext({ viewport, reducedMotion: 'reduce' })).newPage();
   for (const route of routes) {
     await page.goto(base + route, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1200);
     await page.evaluate(axe.source);
     const { violations } = await page.evaluate((runOnly) => axe.run(document, { runOnly }), tags);
     failures += violations.length;

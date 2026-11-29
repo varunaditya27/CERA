@@ -84,7 +84,7 @@ check('a bad number blocks saving', await (async () => { await field(picks[7]).f
 // 5. upload form: bad file is explained, draft survives a reload
 await page.goto(WEB + '/app/new', { waitUntil: 'networkidle' });
 await page.locator('input[type=file]').setInputFiles({ name: 'bad.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
-check('a file without the right columns is explained', await page.getByText('needs two columns').isVisible());
+check('a file without the right columns is explained', await page.getByText('needs two columns').waitFor({ timeout: 4000 }).then(() => true, () => false));
 await page.getByLabel('Project name').fill('keep me');
 await page.reload({ waitUntil: 'networkidle' });
 check('an unfinished new-project draft is restored', (await page.getByLabel('Project name').inputValue()) === 'keep me');

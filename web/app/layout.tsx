@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Gloock, Schibsted_Grotesk } from 'next/font/google';
+import Nav from '@/components/Nav';
+import PageTransition from '@/components/PageTransition';
 import './globals.css';
 import './work.css';
 
@@ -11,12 +13,17 @@ export const metadata: Metadata = {
   description: 'CERA suggests which protein variants to measure next, shows how sure it is, and tells you when its guesses stop matching your results.',
 };
 
-export const viewport: Viewport = { themeColor: '#083d34' };
+export const viewport: Viewport = { themeColor: '#092f29' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${text.variable}`} data-nav="dark">
-      <body>{children}</body>
+      <body>
+        <a className="skip" href="#main">Skip to content</a>
+        <Nav />
+        {children}
+        <PageTransition />
+      </body>
     </html>
   );
 }

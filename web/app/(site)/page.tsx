@@ -4,6 +4,7 @@ import HeroDemo from '@/components/home/HeroDemo';
 import { ExampleButton, PickDemo, WatchDemo } from '@/components/home/Playground';
 import InView from '@/components/InView';
 import Count from '@/components/Count';
+import Stack from '@/components/home/Stack';
 import { API } from '@/lib/api';
 
 const steps = [
@@ -17,7 +18,8 @@ export default function Home() {
   return (
     <>
       <ScenePreset name="home" />
-      <section className="stage hero" data-tone="dark">
+      <Stack>
+      <section className="stage hero panel" data-tone="dark">
         <div className="hero-grid">
           <div className="hero-body">
             <h1 className="display t-hero" data-split data-delay="0.35">Test the right proteins. Trust the model only when it has earned it.</h1>
@@ -34,7 +36,7 @@ export default function Home() {
         <p className="hero-caption">Background terrain is illustrative, not your data.</p>
       </section>
 
-      <section id="how" className="chapter ch-ink" data-tone="dark">
+      <section id="how" className="panel chapter ch-ink" data-tone="dark">
         <div className="wrap" style={{ padding: 0 }}>
           <p className="kicker" style={{ color: 'var(--chart)' }}><b>1</b>How a round works</p>
           <h2 className="ch-title" data-split>Four steps, repeated.</h2>
@@ -44,7 +46,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="pick" className="chapter split ch-lime" data-tone="light">
+      <section id="pick" className="panel chapter split ch-lime" data-tone="light">
         <div>
           <p className="kicker"><b>2</b>Pick</p>
           <h2 className="ch-title" data-split>Ten variants to test next.</h2>
@@ -54,7 +56,7 @@ export default function Home() {
         <div data-rise><PickDemo /></div>
       </section>
 
-      <section id="watch" className="chapter split rev ch-cream" data-tone="light">
+      <section id="watch" className="panel chapter split rev ch-cream" data-tone="light">
         <div>
           <p className="kicker"><b>3</b>Watch</p>
           <h2 className="ch-title" data-split>Did the guesses hold?</h2>
@@ -64,7 +66,7 @@ export default function Home() {
         <div data-rise><WatchDemo /></div>
       </section>
 
-      <section id="proof" className="chapter ch-deep" data-tone="dark">
+      <section id="proof" className="panel chapter ch-deep" data-tone="dark">
         <div className="wrap" style={{ padding: 0 }}>
           <p className="kicker" style={{ color: 'var(--chart)' }}><b>4</b>Recorded results</p>
           <h2 className="ch-title" data-split>What the tests show.</h2>
@@ -95,7 +97,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="data" className="chapter split ch-sage" data-tone="light">
+      <section id="data" className="panel chapter split ch-sage" data-tone="light">
         <div>
           <p className="kicker"><b>5</b>Your data</p>
           <h2 className="ch-title" data-split>One spreadsheet is enough.</h2>
@@ -122,7 +124,7 @@ D90E,`}<span className="blank">blank</span>{`
         </div>
       </section>
 
-      <section className="stage cta chapter" data-tone="dark">
+      <section className="stage cta chapter panel" data-tone="dark">
         <div className="wrap cta-in" style={{ padding: 0 }}>
           <h2 className="ch-title" data-split>Try it in a minute.</h2>
           <p className="lead" data-rise>Open a built-in protein, or bring your own variants.</p>
@@ -132,6 +134,7 @@ D90E,`}<span className="blank">blank</span>{`
           </div>
         </div>
       </section>
+      </Stack>
     </>
   );
 }

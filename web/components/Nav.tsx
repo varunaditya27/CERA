@@ -1,33 +1,48 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Mark from '@/components/Brand';
+import { API } from '@/lib/api';
 
-const links = [['how', 'How it works'], ['pick', 'Pick'], ['watch', 'Watch'], ['proof', 'Results'], ['data', 'Your data']] as const;
+const links = [
+  { href: '/', label: 'Product', on: (p: string) => p === '/' },
+  { href: '/app', label: 'Projects', on: (p: string) => p === '/app' || (p.startsWith('/app/') && p !== '/app/new') },
+  { href: '/app/new', label: 'New project', on: (p: string) => p === '/app/new' },
+  { href: '/evidence', label: 'Evidence', on: (p: string) => p === '/evidence' },
+];
 
 export default function Nav() {
   const path = usePathname();
-  const [active, setActive] = useState('');
+  const inApp = path.startsWith('/app');
+  const [up, setUp] = useState<boolean | null>(null);
+  const check = useCallback(() => { fetch(`${API}/api/health`).then((r) => setUp(r.ok)).catch(() => setUp(false)); }, []);
+
   useEffect(() => {
-    if (path !== '/') { setActive(''); return; }
-    const seen = new Map<string, boolean>();
-    const watch = new IntersectionObserver((entries) => {
-      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
-      setActive(links.map(([id]) => id).find((id) => seen.get(id)) ?? '');
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    links.forEach(([id]) => { const el = document.getElementById(id); if (el) watch.observe(el); });
-    return () => watch.disconnect();
+    if (!inApp) return;
+    document.documentElement.dataset.nav = 'dark';
+    check();
+    const timer = setInterval(check, 8000);
+    return () => clearInterval(timer);
+  }, [inApp, check]);
+
+  useEffect(() => {
+    const bar = document.documentElement;
+    const on = () => bar.style.setProperty('--read', String(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)));
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
   }, [path]);
+
   return (
-    <header className="nav">
-      <Link href="/" className="brand" aria-label="CERA home"><Mark size={28} />CERA</Link>
+    <header className="nav" data-app={inApp}>
+      <Link href="/" className="brand" aria-label="CERA home"><Mark size={26} /><span>CERA</span></Link>
       <nav aria-label="Primary">
-        {links.map(([id, label]) => <Link key={id} href={`/#${id}`} aria-current={active === id ? 'location' : undefined}>{label}</Link>)}
-        <Link href="/evidence" aria-current={path === '/evidence' ? 'page' : undefined}>Evidence report</Link>
+        {links.map((l) => <Link key={l.href} href={l.href} aria-current={l.on(path) ? 'page' : undefined}>{l.label}</Link>)}
       </nav>
-      <Link href="/app" className="btn btn-small nav-cta">Open the app</Link>
+      {inApp && <span className="nav-health" data-up={up === false ? 'false' : 'true'} title="CERA runs on this computer"><i />{up === false ? 'Backend offline' : 'Backend online'}</span>}
+      <span className="nav-read" aria-hidden="true" />
     </header>
   );
 }

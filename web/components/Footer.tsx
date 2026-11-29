@@ -1,16 +1,11 @@
 import Link from 'next/link';
+import Mark from '@/components/Brand';
 
 export default function Footer() {
   return (
     <footer className="foot" data-tone="dark">
-      <div className="foot-row">
-        <Link href="/" className="wordmark">CERA</Link>
-        <nav className="foot-links" aria-label="Footer">
-          <Link href="/app">App</Link>
-          <Link href="/evidence">Evidence</Link>
-          <Link href="/evidence#words">Words used</Link>
-        </nav>
-      </div>
+      <Link href="/" className="brand" aria-label="CERA home"><Mark size={24} />CERA</Link>
+      <p>Pick the next protein to test. Trust the model only when it has earned it.</p>
     </footer>
   );
 }
