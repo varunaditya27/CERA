@@ -16,17 +16,17 @@ This starts the API on port 8000 and the web app on port 3000, and prints their 
 
 ## Steps
 
-1. **Landing page.** Each chapter fills the screen. One wheel notch, or the arrow and page keys, glides to the next chapter, which slides over the one before it. In Pick, switch between standard and conservative ranking. In Watch, drag the slider to drift the results and watch the verdict change. Both demos use made-up numbers and the real rules. The navigation bar is the same on every page, and moving between pages plays a short curtain transition.
-2. **Open an example.** Press "Open an example project". The preparing screen shows the real stage for roughly 15 to 20 seconds, then the project opens on Overview with the next action.
+1. **Landing page.** The page scrolls smoothly, the terrain behind it changes as each section arrives, and light sections slide up over the one before. In Pick, switch between standard and conservative ranking. In Watch, drag the slider to drift the results and watch the verdict change. Both demos use made-up numbers and the real rules. The floating navigation bar is the same on every page, Ctrl+K opens a search for pages and saved proteins, and moving between pages plays a short curtain transition.
+2. **Open an example.** Press "Open an example protein". The preparing screen shows the real stage for roughly 15 to 20 seconds, then the protein opens on Overview with the next action.
 3. **Rounds.** Open the round. The standard and conservative batches are shown side by side with what differs. Press "Reveal results from the file". A new best score raises a notice.
 4. **Diagnostics.** Read the verdict, the metrics by round, the guess-against-measured plot and the error distribution. Repeat steps 3 and 4 for another round with "Suggest the next ten".
-5. **Explorer.** Switch between the 2D plane and the 3D landscape, search for a variant, click it, and note that the selection is in the URL.
-6. **Your own data.** On New project, drop the example file (download it from that page), then type results for some of the ten picks in Rounds. Entered values survive a reload. Results far from the ranges give "Not holding up".
+5. **Explorer.** Switch between the 2D plane and the 3D landscape, search for a variant, click it, and note that the selection is in the URL. "Show in rounds" jumps to that variant's row. The Ask button answers questions about the verdict, the best score or a variant from the recorded numbers.
+6. **Your own data.** On Add protein, paste rows from a spreadsheet into the table (or drop a CSV file), fix any marked cells, then type results for some of the ten picks in Rounds. Entered values survive a reload. Results far from the ranges give "Not holding up".
 7. **Evidence.** Open the evidence report: one headline result, a one-line list of every result that expands to its metric, sample, baseline, note and record, and what the results do not show.
 
-The goal box on the new-project form calls Gemini, sends your text to Google and may bill; leave it out of a demo unless you want that.
+The goal box on the Add protein form calls Gemini, sends your text to Google and may bill; leave it out of a demo unless you want that.
 
-Projects are saved under `output/projects/` (ignored by git). The app is single-user and has no login; keep both servers on the loopback address.
+Proteins are saved under `output/projects/` (ignored by git). The app is single-user and has no login; keep both servers on the loopback address.
 
 ## What was checked
 

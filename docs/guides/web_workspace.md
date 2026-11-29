@@ -8,15 +8,15 @@ Projects, Pick, Watch and the explorer
 
 The web app is a tool for choosing which protein variants to measure next. The landing page and the Evidence page are public pages; the working app is at `/app`.
 
-## Projects
+## Proteins
 
-A project is one starting protein and a list of its variants. Create one at `/new` by uploading a CSV with two columns, `mutations` and `score`. A change is written like `A12G` (letter, position counted from 1, new letter); several changes are joined with a colon, as in `A12G:L40V`. The starting protein itself can be a row with `WT` or an empty `mutations` cell. Leave `score` empty for variants you have not measured; at least 10 rows need a score, and at least one must be empty. Give the starting sequence in the form, or in the file as a first line `# sequence: ...`. Each change is checked against the starting sequence, and a bad one is reported with its row. Limits: 1,000 letters, 3,000 variants, 12 changes per variant.
+The app calls a project a protein; routes and the API still say project. A protein entry is one starting sequence and a list of its variants. Create one at `/new` (the page is called Add protein) by pasting rows from a spreadsheet into the table or uploading a CSV with two columns, `mutations` and `score`. A change is written like `A12G` (letter, position counted from 1, new letter); several changes are joined with a colon, as in `A12G:L40V`. The starting protein itself can be a row with `WT` or an empty `mutations` cell. Leave `score` empty for variants you have not measured; at least 10 rows need a score, and at least one must be empty. Give the starting sequence in the form, or in the file as a first line `# sequence: ...`. Each change is checked against the starting sequence, and a bad one is reported with its row. Limits: 1,000 letters, 3,000 variants, 12 changes per variant.
 
-The built-in examples (imine reductase, hydrophobic core P0A9X9, alpha amylase) are 400-variant samples of the benchmark datasets. Their file can be downloaded from the new-project page; it has 40 scores filled in, so uploading it gives a normal project. Opening an example from the projects list instead hides 360 of the scores and lets the app reveal them on request, which simulates a lab. A file where every row has a score can be turned into the same kind of simulated project with the "Simulate a lab" option. The new-project form keeps an unfinished draft (name, file under 1.5 MB, sequence, goal text) on this computer until the project is created.
+The built-in examples (imine reductase, hydrophobic core P0A9X9, alpha amylase) are 400-variant samples of the benchmark datasets. Their file can be downloaded from the Add protein page; it has 40 scores filled in, so uploading it gives a normal protein. Opening an example from the projects list instead hides 360 of the scores and lets the app reveal them on request, which simulates a lab. A file where every row has a score can be turned into the same kind of simulated project with the "Simulate a lab" option. The new-project form keeps an unfinished draft (name, file under 1.5 MB, sequence, goal text) on this computer until the project is created.
 
 Projects are saved under `output/projects/` (ignored by git). The app is single-user and has no login: keep both servers on the loopback address.
 
-## Project views
+## Protein views
 
 A project has four views, addressable by URL (`?view=overview|rounds|diagnostics|explorer`).
 
@@ -24,6 +24,10 @@ A project has four views, addressable by URL (`?view=overview|rounds|diagnostics
 - **Rounds**: the current round's ten picks with guess, exact range bounds and a short reason, sortable by variant, guess or range width, with CSV export of the picks. Before results arrive it shows the standard and conservative batches side by side. Results can be entered in several steps; entered values are kept on this computer per round (in the browser's local storage) until saved, including across scoring switches and reloads. Earlier rounds are listed below on the same scale.
 - **Diagnostics**: what Watch sees. Coverage gauge, metrics by round (results, inside range, bias, rank correlation, verdict), guess against measured, the distribution of errors, and coverage over time against the cut-offs.
 - **Explorer**: a 2D plane (the default) and a 3D landscape of every variant, with search, selection stored in the URL, zoom, fullscreen and per-kind toggles. Position is the first two principal components of each variant's language-model embedding, scaled to between -1 and 1; the axes have no units. The 3D view does not rotate by itself, and heights of measured and unmeasured variants are different quantities.
+
+## Search, ask and delete
+
+Ctrl+K opens a search for pages, saved proteins and the views of the open protein. The Ask button on a protein page answers questions about a variant, the verdict, the best score or the next picks from the protein's recorded numbers. It is a fixed set of rules, not a language model, and sends nothing off the computer. Every variant name in an answer opens that variant. The Add protein table checks each row against the starting sequence as you type. Deleting a protein needs a press held for about a second.
 
 ## Pick
 
@@ -48,7 +52,7 @@ These cut-offs are choices made for the app. They have not been validated agains
 
 ## Goal (optional)
 
-When Gemini is configured (`GEMINI_API_KEY` and `GEMINI_MODEL` in the environment or `backend/.env`), the new-project form offers a goal box. The text is sent to Google, may be billed, and is turned into bounded weights that you review before use. They only change conservative scoring. Changing the goal text invalidates the review, and the project cannot be created until the goal is reviewed again or cleared.
+When Gemini is configured (`GEMINI_API_KEY` and `GEMINI_MODEL` in the environment or `backend/.env`), the Add protein form offers a goal box. The text is sent to Google, may be billed, and is turned into bounded weights that you review before use. They only change conservative scoring. Changing the goal text invalidates the review, and the project cannot be created until the goal is reviewed again or cleared.
 
 ## Not built
 
