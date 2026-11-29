@@ -9,21 +9,20 @@ A five-minute path through the app
 ## Start
 
 ```sh
-.venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
-cd web && npm ci && npm run build && npm run start
+make up
 ```
 
-Open `http://127.0.0.1:3000`. Setup and the research requirements are in the [setup guide](setup.md). The API sets `TORCH_DISABLE_NATIVE_JIT=1` itself, so nothing else needs exporting. The GPU must be free enough to load the 650-million-parameter language model (about 1.3 GB in half precision).
+This starts the API on port 8000 and the web app on port 3000, and prints their status. `make down` stops both, `make restart` rebuilds the web app first. Open `http://127.0.0.1:3000`. Setup and the research requirements are in the [setup guide](setup.md). The GPU must have room for the 650-million-parameter language model (about 1.3 GB in half precision).
 
 ## Steps
 
-1. **Landing page.** Read the headline and scroll the story: upload, pick, measure, watch. The proof strip shows three recorded numbers with their limits.
-2. **Open an example.** Choose "Open the app", then "Imine reductase" under Start with an example. The page shows "Reading 400 sequences" for roughly 15 to 20 seconds, then the first ten picks, each with a guess, a likely range and a reason. The map on the right shows every variant; picks are lime with a vertical range bar.
-3. **Reveal results.** Press "Reveal results from the file". Watch gives a verdict for the round (Trusted, Drifting or Don't rely on it) with its reason, and the map marks the new measurements.
-4. **Next round.** Press "Suggest the next ten", then reveal again. Repeat a few times and compare the verdicts in the round list.
-5. **Safer scoring.** Before revealing, press "Try safer scoring" to see the alternative batch and how many picks differ. Press "Standard" to go back.
-6. **Your own data.** On `/app/new`, download the example file, upload it, and type results for some of the ten picks. Results that are far from the ranges give "Don't rely on it".
-7. **Evidence.** Open the Evidence page for the recorded numbers and their limits.
+1. **Landing page.** Scroll the chapters; the navigation bar highlights the one you are in. In Pick, switch between standard and conservative ranking. In Watch, drag the slider to drift the results and watch the verdict change. Both demos use made-up numbers and the real rules.
+2. **Open an example.** Press "Open an example project". The preparing screen shows the real stage for roughly 15 to 20 seconds, then the project opens on Overview with the next action.
+3. **Rounds.** Open the round. The standard and conservative batches are shown side by side with what differs. Press "Reveal results from the file". A new best score raises a notice.
+4. **Diagnostics.** Read the verdict, the metrics by round, the guess-against-measured plot and the error distribution. Repeat steps 3 and 4 for another round with "Suggest the next ten".
+5. **Explorer.** Switch between the 2D plane and the 3D landscape, search for a variant, click it, and note that the selection is in the URL.
+6. **Your own data.** On New project, drop the example file (download it from that page), then type results for some of the ten picks in Rounds. Entered values survive a reload. Results far from the ranges give "Not holding up".
+7. **Evidence.** Open the evidence report for the recorded numbers, samples, baselines, negative results and limits.
 
 The goal box on the new-project form calls Gemini, sends your text to Google and may bill; leave it out of a demo unless you want that.
 
@@ -31,4 +30,4 @@ Projects are saved under `output/projects/` (ignored by git). The app is single-
 
 ## What was checked
 
-`npm run check:a11y` (axe-core at desktop and phone width on every route, plus a Tab walk of the new-project form) reported no problems on 29 November 2026. The steps above were run in a browser against the RTX 5050 machine, with the example flow, a typed-results flow and one deliberately bad set of results.
+`make test` runs the backend tests. With both servers up, `cd web && npm run check:flow` drives the whole workflow in a browser (landing to example, reveal, diagnostics matching the API, drafts across a scoring switch and a reload, partial results, a bad number, a bad file, an unreachable backend and recovery, delete), checks for horizontal overflow at 1024, 1280, 1440, 1920 and 2560 px, and measures largest contentful paint and layout shift. `npm run check:a11y` scans every route and project view with axe-core at desktop and ultrawide width and walks the Tab order of the new-project form. The app is built for desktop screens; phone layouts are not a goal.
