@@ -4,6 +4,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.web_experiments import local_only
+from app.llm.local_advisor import AdvisorConfigurationError, local_gemini_configuration
 from app.projects import service
 from app.projects.examples import EXAMPLES, STARTING, example_upload
 from app.projects.parse import UploadError
@@ -60,6 +61,15 @@ def goal_from(body):
 def create_project(body: NewProject, request: Request):
     local_only(request)
     return {'id': guarded(service.create, body.name, body.sequence, body.csv, body.hide_scores, goal_from(body))}
+
+
+@router.get('/api/features')
+def features():
+    try:
+        local_gemini_configuration()
+    except AdvisorConfigurationError:
+        return {'goal': False}
+    return {'goal': True}
 
 
 @router.get('/api/examples')

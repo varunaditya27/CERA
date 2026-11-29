@@ -132,10 +132,10 @@ def _reasons(mean, std):
 
     def reason(i):
         if mean_rank[i] >= 0.9:
-            return 'High guess, and the model is fairly sure.' if std_rank[i] < 0.5 else 'High guess, but the model is unsure.'
+            return 'High guess, fairly sure' if std_rank[i] < 0.5 else 'High guess, but unsure'
         if std_rank[i] >= 0.75:
-            return 'The model is unsure here, so a result teaches it the most.'
-        return 'A balance of a good guess and some doubt.'
+            return 'Unsure here: teaches the most'
+        return 'Good guess, some doubt'
     return reason
 
 
