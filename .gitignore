@@ -20,3 +20,5 @@ output/web_goals/
 .taste-skill/
 output/variant_features/*.npz
 output/demo_backup/
+.run/
+web/checks/shots/
