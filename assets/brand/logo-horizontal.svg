@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64" role="img" aria-label="CERA">
-  <rect width="64" height="64" rx="14" fill="#13202B"/>
-  <g fill="none" stroke="#5EE6D2" stroke-width="3.6" stroke-linecap="round"><ellipse cx="32" cy="32" rx="22" ry="15" transform="rotate(-24 32 32)"/><ellipse cx="32" cy="32" rx="14" ry="9" opacity=".75" transform="rotate(-24 32 32)"/><ellipse cx="32" cy="32" rx="6.5" ry="4" opacity=".5" transform="rotate(-24 32 32)"/></g><circle cx="35" cy="29" r="3.2" fill="#FFB454"/>
-  <text x="84" y="45" font-family="Georgia,'Times New Roman',serif" font-size="40" font-weight="500" letter-spacing="3" fill="#13202B">CERA</text>
+  <rect width="64" height="64" rx="14" fill="#0C2A23"/>
+  <g fill="none" stroke="#C9F45C" stroke-width="3.6" stroke-linecap="round"><ellipse cx="32" cy="32" rx="22" ry="15" transform="rotate(-24 32 32)"/><ellipse cx="32" cy="32" rx="14" ry="9" opacity=".75" transform="rotate(-24 32 32)"/><ellipse cx="32" cy="32" rx="6.5" ry="4" opacity=".5" transform="rotate(-24 32 32)"/></g><circle cx="35" cy="29" r="3.2" fill="#FFC94A"/>
+  <text x="84" y="45" font-family="Georgia,'Times New Roman',serif" font-size="40" font-weight="500" letter-spacing="3" fill="#0C2A23">CERA</text>
 </svg>

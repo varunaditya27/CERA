@@ -2,24 +2,34 @@
 
 # Web workspace
 
-Prediction, local experiments and goal compilation
+Projects, Pick and Watch
 
 </div>
 
-The web workspace shows a read-only summary of the audited mixed-predictor search at `/results` and can predict Amylase sequences at `/predict`. The prediction tool requires the research dependencies, saved model and verified representation cache; it accepts complete sequences with at most four substitutions from the reference. For uncached sequences it also requires the pinned representation-model files in the local Hugging Face cache; it verifies those files and checks three cached examples before generating a representation. No sequence is sent to an external provider. The API sets `TORCH_DISABLE_NATIVE_JIT=1` itself, which this machine's GPU setup needs. It returns predictions rather than measured scores and marks whether the sequence was used in fitting or range setting. This development model is not validated for laboratory decisions. If its pinned audit is missing or changed, the results endpoint reports it unavailable.
+The web app is a tool for choosing which protein variants to measure next. The landing page and the Evidence page are public pages; the working app is at `/app`.
 
-At `/experiments`, run a bounded local search on Amylase, IRED, or one of the three hydrophobic-core proteins with the fixed reward, rule-based repair or optional Gemini-assisted repair; wider studies still use the command-line scripts. The default predictor is a Gaussian process on language-model features (it needs the feature and profile files described in the README); the earlier language-model predictor and the five-ridge group remain selectable; an experimental Amylase-only option uses three ridge models and two neural networks, on the GPU when CUDA is available and otherwise on CPU. The actual device is recorded. A GPU execution failure does not silently retry on CPU. Starting observations come from the source training group and later selections can come from all eligible variants with at most four changes. Hydrophobic-core training membership is based on measured fitness, so its start is not blind.
+## Projects
 
-Each web run saves a separate record under `output/web_runs/`, and incomplete records remain there if a run fails. Completed runs can be opened from the recent-runs list to review selected measurements, predictions, warnings and repair checks.
+A project is one starting protein and a list of its variants. Create one at `/app/new` by uploading a CSV with two columns, `mutations` and `score`. A change is written like `A12G` (letter, position counted from 1, new letter); several changes are joined with a colon, as in `A12G:L40V`. The starting protein itself can be a row with `WT` or an empty `mutations` cell. Leave `score` empty for variants you have not measured; at least 10 rows need a score, and at least one must be empty. Give the starting sequence in the form, or in the file as a first line `# sequence: ...`. Each change is checked against the starting sequence, and a bad one is reported with its row. Limits: 1,000 letters, 3,000 variants, 12 changes per variant.
 
-The review verifies saved scores and chronology against the source dataset. An optional [decision check](../workspace/local_decision_audit.md) also reconstructs selections and repair replays from recorded predictions; it does not independently refit models or prove warning validity.
+The built-in examples (imine reductase, hydrophobic core P0A9X9, alpha amylase) are 400-variant samples of the benchmark datasets. Their file can be downloaded from the new-project page; it has 40 scores filled in, so uploading it gives a normal project. Opening an example from the projects list instead hides 360 of the scores and lets the app reveal them on request, which simulates a lab. A file where every row has a score can be turned into the same kind of simulated project with the "Simulate a lab" option.
 
-One local web run may execute at a time.
+Projects are saved under `output/projects/` (ignored by git). The app is single-user and has no login: keep both servers on the loopback address.
 
-Recent runs show running while that run holds its operating-system lock and incomplete when it stops without a summary; older records without a per-run lock remain uncertain. Reload the page to refresh status. A browser timeout does not necessarily stop a run, and restarting the backend does not resume an interrupted run.
+## Pick
 
-This is a single-user local feature without authentication: bind both frontend and backend to loopback, and do not expose them publicly or through a remote proxy.
+Pick fits a Gaussian process on language-model features to the measured variants and proposes ten of the unmeasured ones, ranked by the model's guess plus its doubt. Each pick shows the guess, a likely range (the guess plus or minus 1.645 standard deviations, including measurement noise) and a short reason. "Try safer scoring" swaps in the older fixed scoring rule from `backend/app/rewards/`, which also penalises doubt and distance from measured variants, rewards variety and skips variants with more than four changes. In the benchmark studies this kind of change rarely beat the plain approach, so it is an option and not the default.
 
-Gemini-assisted repair reads `GEMINI_API_KEY` and `GEMINI_MODEL` from the environment or `backend/.env`, may make billable provider calls, and falls back to a local choice when provider advice fails. The page reports attempted calls and fallbacks; known token counts are not a billing total. The fixed and rule-based experiment options make no Gemini repair calls.
+Reading new sequences uses the ESM-2 650M model and needs a CUDA GPU. Without one, project creation fails with a message and does not fall back to the CPU. On the RTX 5050 used for development, 500 variants of a 425-letter protein took about 29 seconds including the model load and 1,500 took about 63 seconds. The 400-variant examples were ready in roughly 15 to 20 seconds.
 
-At `/goals`, you may optionally send a fitness-maximization goal to Gemini, review its proposed weights, and select the saved specification for an experiment. Goal text is sent to Google and stored in `output/web_goals/`; do not enter secrets. Compilation may incur charges. The saved specification is fingerprint-checked at run time, and its goal and weights are recorded with the run.
+## Watch
+
+After results are entered for a round, Watch compares them with the ranges the model gave before the results were known. It needs at least 5 results. A round is Trusted when 75% or more of results fall inside the likely range and the order of the guesses roughly matches the order of the results (rank correlation at least 0.2), Drifting from 50%, and Don't rely on it below that. These cut-offs are choices made for the app. They have not been validated against real laboratory work, and the verdict is an estimate from a few results.
+
+## Goal (optional)
+
+When Gemini is configured (`GEMINI_API_KEY` and `GEMINI_MODEL` in the environment or `backend/.env`), the new-project form offers a goal box. The text is sent to Google, may be billed, and is turned into bounded weights that you review before use. They only change safer scoring.
+
+## Older endpoints
+
+The earlier experiment, prediction and goal endpoints (`/api/experiments`, `/api/predict/...`, `/api/goals`) are still served for scripts and records, but the web app no longer has pages for them. The review and decision-check material in [local decision audit](../workspace/local_decision_audit.md) describes those older runs.

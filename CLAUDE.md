@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-CERA is a research project: auditing and repairing unreliable learned rewards in protein fitness optimization. Backend (FastAPI) and the `scripts/` studies are Python; the web UI is Next.js in `frontend/`. Results are retrospective, exploratory evaluations on benchmark data (FLIP2, GB1, GFP), not laboratory experiments. Start from `docs/overview/status_and_results.md`; other notes in `research/` are dated snapshots. The README is long and holds most run commands.
+CERA is a research project: auditing and repairing unreliable learned rewards in protein fitness optimization. Backend (FastAPI) and the `scripts/` studies are Python; the web app is Next.js in `web/`. Results are retrospective, exploratory evaluations on benchmark data (FLIP2, GB1, GFP), not laboratory experiments. Start from `docs/overview/status_and_results.md`; other notes in `research/` are dated snapshots. The README is long and holds most run commands.
 
 ## Commands
 
@@ -18,8 +18,8 @@ All Python runs from the repo root with `PYTHONPATH=backend:.` (the `.` makes th
 .venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 
 # Frontend
-cd frontend && npm ci && npm run build && npm run start -- --hostname 127.0.0.1
-npm run typecheck && npm run format        # tsc --noEmit, prettier
+cd web && npm ci && npm run build && npm run start
+npm run typecheck && npm run check:a11y     # tsc --noEmit; axe-core scan, needs both servers up
 
 # Tests (unittest, not pytest; fake model, no GPU or checkpoint download)
 PYTHONPATH=backend:. python3 -m unittest discover -s backend/tests -t backend
@@ -42,7 +42,7 @@ latexmk -xelatex -outdir=/tmp/cera-report report/CERA_final_report.tex
 - Audits that compare recorded source fingerprints (mixed-search, held-out shift, mixed held-out, GPU mixed-predictor) detect changed code and re-run themselves from the commit their records were frozen at, via `scripts/reporting/legacy_audit.py` (run from the repo root). Add the same `except CodeChanged: rerun_with_recorded_code(...)` wrapper to any new audit that checks code fingerprints.
 - Script output directories and run-log files must not already exist; scripts refuse to overwrite. Pick a new path under `output/`.
 - Do not stop servers with `pkill -f`; use `fuser -k 8000/tcp` (see global rules).
-- `frontend/AGENTS.md` warns this Next.js version has breaking changes: read `frontend/node_modules/next/dist/docs/` before writing frontend code. The stylesheet follows Hallmark's app-screen rules (tokens only, no literal colours, 4px spacing, no tracked-caps labels); check with `node ~/.claude/skills/hallmark/scripts/sloplint.mjs frontend/app/globals.css --scope app --render --url <route>`, then `npm run check:a11y` (axe-core and a keyboard Tab walk; needs both servers up, `CHROME_PATH` and `CERA_WEB_URL`). The home page opens on the live demo; one persistent WebGL landscape (`components/landscape.tsx`, state in `lib/scene-store.ts`) sits behind every page and each route sets its camera preset. The app has an explicit dark and light theme (`data-theme` on `<html>`, tokens in `globals.css`). Surfaces are separated by tone and space, not 1px lines; real tables and form fields are the exception. Motion is a short staggered entrance (transform and opacity only, with a reduced-motion fallback) at the end of `globals.css`.
+- `web/AGENTS.md` warns this Next.js version has breaking changes: read `web/node_modules/next/dist/docs/` before writing frontend code. Routes: `(site)` is the cinematic landing page and Evidence page (one persistent WebGL landscape, `components/Landscape.tsx`, state in `lib/scene.ts`); `app/app/` is the light working app (projects list, new project, project page with Pick, Watch and a 3D variant map in `components/work/ProjectMap.tsx`). Palette tokens are at the top of `app/globals.css`; the working app's own styles are `app/work.css` (classes start with `w-`). `CHROME_PATH=/usr/bin/google-chrome PROJECT_ID=<id> npm run check:a11y` scans every route at desktop and phone width; it needs both servers up.
 
 ## Architecture
 
@@ -56,7 +56,8 @@ latexmk -xelatex -outdir=/tmp/cera-report report/CERA_final_report.tex
 - `llm`: Gemini integrations (goal compiler, repair advisor). Repairs are menu-limited and locally verified, with a local fallback when the provider fails.
 - `analysis`: replays and audits saved studies from their records.
 - `provenance`: fingerprints source files and code.
-- `workspace`: services behind the web "experiments" and "goals" pages (run, review, audit).
+- `workspace`: services behind the older experiment and goal endpoints (run, review, audit); the web app no longer has pages for them.
+- `projects`: the product backend. `parse.py` checks uploads (a starting sequence plus a `mutations,score` CSV), `features.py` reads new sequences on the GPU into Gaussian process vectors, `service.py` stores projects under `output/projects/` (gitignored) and runs Pick (suggest a batch, plus the safer alternative from `rewards/reward_selection.py`) and results, `watch.py` judges each round, `examples.py` builds the built-in examples. Routes are in `api/projects.py`.
 - `api`: FastAPI routes. `app.main` is a compatibility package so the uvicorn command stays unchanged.
 
 `scripts/<topic>/` (data, amylase, repair, warnings, multiprotein, hybrid, heldout, reporting) holds the study pipeline: `run_*` produce compressed run records (`.jsonl.gz`), `evaluate_*` and `summarize_*` build reports, `audit_*` independently reconstruct decisions from saved records, `compare_*` run matched comparisons. Saved results live in `output/` (index in `output/README.md`; never edit or rename records). Docs are under `docs/` (overview, guides, studies by topic, glossary, history), the report in `report/`, the slides in `presentation/`, brand files in `assets/brand/`, and `configs/reward_spec_example.json` is the fingerprinted default reward spec.

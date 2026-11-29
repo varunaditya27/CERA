@@ -2,7 +2,7 @@
 
 # Setup
 
-Install the data, backend and frontend
+Install the data, backend and web app
 
 </div>
 
@@ -24,9 +24,9 @@ These raw files contain all measured targets. The amylase runner limits scores e
 
 Run `python3 -m scripts.data.download_optional_data` to restore or verify GB1 and ProteinGym GFP, then `python3 -m scripts.data.audit_data` to check all five extracted datasets. See [dataset sources](../../data/SOURCES.md) for citations and licenses.
 
-## Backend and frontend
+## Backend and web app
 
-The application combines a Next.js interface (`frontend/`) with a FastAPI backend (`backend/`). The backend serves the dataset catalog, saved study results and the local experiment workflow. From the repository root:
+The application combines a Next.js interface (`web/`) with a FastAPI backend (`backend/`). The backend serves the project workflow (upload, Pick, Watch), the dataset catalog and saved study results. From the repository root:
 
 ```sh
 python3 -m venv .venv
@@ -34,9 +34,9 @@ python3 -m venv .venv
 .venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal, run `cd frontend && npm ci && npm run build && npm run start -- --hostname 127.0.0.1`, then visit `http://127.0.0.1:3000`. The frontend reads the API at `http://127.0.0.1:8000`. Set `CERA_API_URL` for a different API address. API documentation is at `http://127.0.0.1:8000/docs`. Dataset counts come from the local CSV files.
+In a second terminal, run `cd web && npm ci && npm run build && npm run start`, then visit `http://127.0.0.1:3000`. The web app reads the API at `http://127.0.0.1:8000`. Set `NEXT_PUBLIC_CERA_API` at build time for a different API address. API documentation is at `http://127.0.0.1:8000/docs`. Dataset counts come from the local CSV files.
 
-The frontend has dedicated routes for the overview (`/`), dataset catalog (`/datasets`), individual dataset profiles (`/datasets/[id]`), and the research method (`/workflow`). Visit `/results` for the primary four-protein and Amylase comparisons and `/experiments` for local runs and their reviews. The setup above serves the catalog and saved comparisons. Install the research and embedding requirements before starting a run.
+The web app has the landing page (`/`), the Evidence page (`/evidence`) and the working app (`/app`, `/app/new`, `/app/<project>`); see the [web workspace guide](web_workspace.md). Reading new sequences needs the research and embedding requirements and a CUDA GPU.
 
 ### CPU-only install
 

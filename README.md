@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/brand/banner.svg" alt="CERA: counterexample-guided reward auditing for protein fitness optimization" width="100%"></p>
+<p align="center"><img src="assets/brand/banner.svg" alt="CERA: pick the next protein to test, and trust the model when it has earned it" width="100%"></p>
 
 <div align="center">
 
@@ -31,7 +31,7 @@ Everything here replays measured data from public benchmarks. No new laboratory 
 
 A working research prototype. The backend, the command-line studies and the local web workspace run and are tested. A 360-run four-protein comparison, two follow-up studies and several development checks are complete and audited. The comparison did not show that repair improves the final best score, and the proposed after-repair targets are not yet established. [Project status and results](docs/overview/status_and_results.md) has the numbers and what remains unproven.
 
-The web workspace opens on a live search and uses a Gaussian process predictor on language-model features by default; see the [Gaussian process study](docs/studies/predictor/gaussian_process.md) and the earlier [predictor study](docs/studies/predictor/augmented_predictor.md). It has a dark and a light theme, and one 3D landscape behind every page whose camera position and contents follow the page.
+The web app in `web/` is a tool for choosing which protein variants to measure next. A cinematic landing page leads to a separate app. In the app you upload a starting sequence and a list of variants (or open a built-in example), **Pick** suggests the next ten with a guess and a likely range, and **Watch** checks after every round whether the guesses matched your results. Pick uses a Gaussian process predictor on language-model features; see the [Gaussian process study](docs/studies/predictor/gaussian_process.md) and the earlier [predictor study](docs/studies/predictor/augmented_predictor.md). Reading new sequences needs the GPU. See the [web workspace guide](docs/guides/web_workspace.md).
 
 ## Quick start
 
@@ -39,7 +39,7 @@ The web workspace opens on a live search and uses a Gaussian process predictor o
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt
 .venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
-cd frontend && npm ci && npm run build && npm run start -- --hostname 127.0.0.1
+cd web && npm ci && npm run build && npm run start
 ```
 
 Open `http://127.0.0.1:3000`. The workspace is single-user and has no authentication, so keep both servers on the loopback address. Full setup, data download and a CPU-only install are in the [setup guide](docs/guides/setup.md).
@@ -69,4 +69,4 @@ Open an issue before large changes. Keep a change small, run the tests above, an
 
 Code is released under the [MIT licence](LICENSE). The datasets keep their own licences, listed in [data/SOURCES.md](data/SOURCES.md).
 
-<p align="center"><img src="assets/brand/footer.svg" alt="CERA. A search that can change its mind." width="320"></p>
+<p align="center"><img src="assets/brand/footer.svg" alt="CERA. Know which protein to test next." width="320"></p>
