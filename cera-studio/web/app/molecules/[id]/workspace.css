@@ -1,0 +1,14 @@
+.chem-work h1{margin-top:12px}
+.chem-tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:20px}
+.chem-tabs a{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:600}
+.chem-tabs a:hover,.chem-tabs a[aria-current]{background:var(--accent);color:white}
+.chem-space{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(300px,350px)}
+.chem-detail img{margin:auto;width:100%;max-width:320px}
+.chem-detail code{display:block;overflow-wrap:anywhere;margin:14px 0;font-size:12px}
+.chem-detail .legend span{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:2px 6px}
+.chem-detail button{display:inline-flex;gap:6px;align-items:center}
+.chem-work dialog{margin:auto;width:min(92vw,420px);color:inherit}
+.chem-work dialog::backdrop{background:#092f2999}
+.chem-work .transport input[type=number]{width:82px}
+.chem-work .pickgrid article{margin-bottom:10px}
+@media(max-width:850px){.chem-space{grid-template-columns:1fr}}
